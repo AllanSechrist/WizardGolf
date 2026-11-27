@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://dwifqxbm1qi10"]
+
+[ext_resource type="Script" uid="uid://b343poli47vpc" path="res://scenes/player/throw_ability.gd" id="1_888qj"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_wvac4"]
+radius = 40.04997
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_t1eku"]
+radius = 94.0
+
+[node name="ThrowAbility" type="Node2D" unique_id=565162900]
+script = ExtResource("1_888qj")
+
+[node name="GrabArea" type="Area2D" parent="." unique_id=1186307382]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="GrabArea" unique_id=1343507480]
+shape = SubResource("CircleShape2D_wvac4")
+debug_color = Color(0.9254902, 0, 0, 0.41960785)
+
+[node name="PocketArea" type="Area2D" parent="." unique_id=586072303]
+collision_layer = 0
+collision_mask = 8
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PocketArea" unique_id=552965911]
+shape = SubResource("CircleShape2D_t1eku")
+debug_color = Color(0, 0.66110414, 0.27374938, 0.41960785)
