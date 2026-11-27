@@ -20,7 +20,6 @@ func exit() -> void:
 	player.collision_mask = _saved_mask
 
 func physics_update(delta: float) -> void:
-	# Copy your Rolling friction line here if you want the fireball to slow down
 	var collision := player.move_and_collide(player.velocity * delta)
 	if collision:
 		# Enemies are masked out, so this is a wall: stop dead, no bounce
@@ -30,7 +29,6 @@ func physics_update(delta: float) -> void:
 		player.velocity = Vector2.ZERO
 		stopped.emit()
 
-# Called by an enemy when the player touches it. Return true = "I handled it."
 func on_enemy_contact(enemy: Enemy) -> bool:
 	enemy.die(&"fireball")
 	return true
