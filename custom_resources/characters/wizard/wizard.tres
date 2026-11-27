@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WizardData" format=3 uid="uid://cpk5lapi2kh82"]
+
+[ext_resource type="Script" uid="uid://4ynbyx3fgcts" path="res://custom_resources/characters/wizard/wizard_data.gd" id="1_qoto1"]
+[ext_resource type="Texture2D" uid="uid://78p0a4fqr48q" path="res://assets/Tiles/tile_0084.png" id="1_u6710"]
+[ext_resource type="PackedScene" uid="uid://d4g1nk816jhsi" path="res://scenes/FX/fireball/fireball_particles.tscn" id="3_f1x4c"]
+[ext_resource type="Script" uid="uid://dmwv56ytwbuvg" path="res://custom_resources/spells/fireball/fireball.gd" id="3_qf1w4"]
+[ext_resource type="Texture2D" uid="uid://bsdjcfsop578v" path="res://assets/Tiles/tile_0130.png" id="4_f1x4c"]
+[ext_resource type="Texture2D" uid="uid://dcokur4jtmgf2" path="res://assets/UI/fireball-red-3.png" id="4_sb0vh"]
+
+[sub_resource type="Resource" id="Resource_sb0vh"]
+script = ExtResource("3_qf1w4")
+icon = ExtResource("4_sb0vh")
+effect_scene = ExtResource("3_f1x4c")
+attach_to_caster = true
+metadata/_custom_type_script = "uid://dmwv56ytwbuvg"
+
+[resource]
+script = ExtResource("1_qoto1")
+pass_through_layers = 4
+icon = ExtResource("1_u6710")
+weapon = ExtResource("4_f1x4c")
+spell = SubResource("Resource_sb0vh")
+metadata/_custom_type_script = "uid://4ynbyx3fgcts"

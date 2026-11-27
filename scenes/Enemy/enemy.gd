@@ -101,6 +101,9 @@ func _on_hitbox_body_entered(body: Node2D) -> void:
 	if body is not PlayerCharacter:
 		return
 	var player := body as PlayerCharacter
+	var state = player.fsm.current_state
+	if state and state.has_method("on_enemy_contact") and state.on_enemy_contact(self):
+		return
 	if player.velocity.length() < min_hit_speed:
 		return
 

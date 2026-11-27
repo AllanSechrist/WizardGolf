@@ -125,8 +125,9 @@ func _rolling() -> void:
 	rolling_state.stopped.connect(_on_shot_finished, CONNECT_ONE_SHOT)
 	
 func _casting() -> void:
-	var casting_state := fsm.change_state(PlayerCastingState) as PlayerCastingState
-	casting_state.cast_pressed.connect(_rolling, CONNECT_ONE_SHOT)
+	var casting_state = fsm.change_state(data.get_cast_state())
+	if casting_state.has_signal("cast_pressed"):
+		casting_state.cast_pressed.connect(_rolling, CONNECT_ONE_SHOT)
 	casting_state.stopped.connect(_on_shot_finished, CONNECT_ONE_SHOT)
 	
 func _unselected() -> void:
