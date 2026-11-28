@@ -11,6 +11,7 @@ var _stopping := false
 func _ready() -> void:
 	_target = get_parent() as CharacterBody2D
 	one_shot = false
+	_update_direction()
 	emitting = true
 	print("Follow!")
 	
@@ -20,6 +21,10 @@ func _process(delta: float) -> void:
 	_age += delta
 	if _target == null or (_age >= min_time and _target.velocity.length() < stop_speed):
 		_stop()
+		
+func _update_direction() -> void:
+	if _target and not _target.velocity.is_zero_approx():
+		direction = -_target.velocity.normalized()
 		
 func _stop() -> void:
 	_stopping = true
