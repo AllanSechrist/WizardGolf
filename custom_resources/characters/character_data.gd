@@ -31,4 +31,4 @@ func get_shot_state() -> GDScript:
 	return PlayerRollingState
 	
 func get_cast_state() -> GDScript:
-	return PlayerCastingState
+	return PlayerInstantCastState
