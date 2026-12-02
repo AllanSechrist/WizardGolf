@@ -10,7 +10,6 @@ class_name PlayerCharacter
 @onready var fsm: FiniteStateMachine = $FiniteStateMachine
 @onready var fsm_debug_label: Label = $FSMDebugLabel
 @onready var selection_reticle: Sprite2D = $SelectionReticle
-@onready var spin_particles: SpinParticles = $SpinParticles
 @onready var spell_debug_draw: SpellDebugDraw = $SpellDebugDraw
 
 @export_category("Data")
@@ -18,8 +17,6 @@ class_name PlayerCharacter
 
 signal turn_finished
 signal cast_icon_change(can_cast: bool)
-signal shot_curve_changed(curve: float)
-signal spin_changed(spin: Vector2i)
 
 var min_shot: float
 var full_power_shot: float
@@ -37,22 +34,10 @@ var _meter_time: float = 0.0
 
 var can_act := true
 var spell: Spell
+var ability: Ability
 var direction_snapshot: Vector2
 
-var curve_kept_on_bounce := 0.0
-var active_curve := 0.0
-var curve_step := 1.0
-var max_curve := 10.0
-
-var max_spin: int
-var spin := Vector2i.ZERO
-
 var move_style: MoveStyle
-
-var shot_curve := 0.0:
-	set(value):
-		shot_curve = value
-		shot_curve_changed.emit(value)
 
 var is_selected: bool = false:
 	set(value):
@@ -79,16 +64,15 @@ func _ready() -> void:
 	_unselected()
 	fsm.state_changed.connect(_on_state_changed)
 	fsm_debug_label.text = fsm.current_state.get_script().get_global_name()
-	spin_changed.connect(func(s: Vector2i): spin_particles.show_spin(s, max_spin))
 	
 func _apply_data() -> void:
 	character.texture = data.icon
 	wand.texture = data.weapon
 	spell = data.spell.duplicate() if data.spell else null
-	curve_step = data.curve_step
-	max_curve = data.max_curve
+	ability = data.ability.duplicate() if data.ability else null
+	if ability:
+		ability.setup(self)
 	min_shot = data.min_shot
-	max_spin = data.max_spin
 	full_power_shot = data.full_power_shot
 	gravity = data.gravity
 	bounciness = data.bounciness
@@ -157,17 +141,14 @@ func get_launch_speed() -> float:
 func apply_hit_response(delta_velocity: Vector2) -> void:
 	velocity += delta_velocity
 	
-func step_velocity(vector: Vector2, curve: float, delta: float) -> Vector2:
+func step_velocity(vector: Vector2, delta: float) -> Vector2:
 	vector *= exp(-linear_damp * delta)
 	vector = vector.move_toward(Vector2.ZERO, friction * delta)
-	if curve != 0.0:
-		vector = vector.rotated(curve * delta)
 	return vector
 # --------- FX --------------
 func trigger_explosion() -> void:
 	shot_direction = direction_snapshot
 	velocity = direction_snapshot * get_launch_speed()
-	active_curve = shot_curve * get_curve_sign(direction_snapshot)
 	var fx := ExplosionEffect.instantiate()
 	fx.global_position = global_position
 	get_tree().current_scene.add_child(fx)
@@ -204,53 +185,23 @@ func cast_spell() -> void:
 		print("That spell is on cooldown!")
 		#TODO Play Sound
 
-# ------------ CURVE/SPIN -----------
-const FOLLOW_STEP := 0.15        
-const DRAW_STEP := 0.3           
-const SIDE_STEP := 0.25  
-const WALL_ANGLE_STEP := PI / 12.0  
-const LIVELY_STEP := 0.1        
-const DEAD_STEP := 0.2          
+# ---------- ABILITY -------------
 
-func clear_shot_curve() -> void:
-	shot_curve = 0.0
-	active_curve = 0.0
 	
-func consume_spin() -> Vector2i:
-	var spin_snapshot := spin
-	clear_spin()
-	return spin_snapshot
-
-func clear_spin() -> void:
-	spin = Vector2i.ZERO
-	spin_changed.emit(spin)
+func _physics_process(delta: float) -> void:
+	if ability:
+		ability.process(delta)
+		
+func use_ability() -> void:
+	if ability and can_act:
+		ability.press()
+		
+func handle_enemy_contact(enemy: Enemy) -> bool:
+	if ability and ability.on_enemy_contact(enemy):
+		return true
+	var state := fsm.current_state
+	return state.has_method("on_enemy_contact") and state.on_enemy_contact(enemy)
 	
-func apply_spin_on_wall(pre_velocity: Vector2, normal: Vector2) -> Vector2:
-	# used by rolling state
-	var spin_snapshot := consume_spin()
-	var out := pre_velocity.bounce(normal) * bounciness
-	if spin_snapshot.x != 0:
-		out = out.rotated(spin_snapshot.x * WALL_ANGLE_STEP)
-		if out.dot(normal) < 0.0: # hug wall
-			out = out.slide(normal)
-	elif spin_snapshot.y > 0:
-		out *= 1.0 + spin_snapshot.y * LIVELY_STEP
-	elif spin_snapshot.y < 0:
-		out *= maxf(0.0, 1.0 + spin_snapshot.y * DEAD_STEP)
-	return out
-	
-func apply_spin_on_enemy_hit(normal: Vector2, impact_speed: float, pre_hit_speed: float) -> void:
-	var spin_snapshot := consume_spin()
-	if spin_snapshot.y > 0:
-		velocity = normal * impact_speed * (spin_snapshot.y * FOLLOW_STEP)
-		velocity = velocity.limit_length(pre_hit_speed)
-	elif spin_snapshot.y < 0:
-		velocity = normal * impact_speed * (spin_snapshot.y * DRAW_STEP)
-		velocity = velocity.limit_length(pre_hit_speed)
-	elif spin_snapshot.x != 0:
-		var side := normal.rotated(PI / 2.0)
-		velocity += side * impact_speed * (spin_snapshot.x * SIDE_STEP)
-		velocity = velocity.limit_length(pre_hit_speed)
 
 # --------- PREVIEW ----------
 func _refresh_preview() -> void:
@@ -258,9 +209,6 @@ func _refresh_preview() -> void:
 		return
 	var aiming := fsm.current_state is PlayerAimingState
 	trajectory_preview.visible = is_selected and can_act and aiming
-	
-func get_curve_sign(dir: Vector2) -> float:
-	return -1.0 if dir.x < 0.0 else 1.0
 	
 # --------- TURN -------------
 func select() -> void:
@@ -273,15 +221,13 @@ func deselect() -> void:
 
 func turn_start() -> void:
 	can_act = true
-	clear_spin()
-	clear_shot_curve()
 	await get_tree().create_timer(1.0).timeout # simulate animation delay
 	if spell:
 		can_cast = true
+	if ability:
+		ability.reset()
 		
 func _on_shot_finished() -> void:
-	clear_shot_curve()
-	clear_spin()
 	_grounded()
 	end_turn.call_deferred()
 

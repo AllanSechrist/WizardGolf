@@ -16,14 +16,13 @@ func physics_update(_delta: float) -> void:
 	if not player:
 		return
 	
-	player.velocity = player.step_velocity(player.velocity, player.active_curve, _delta)
+	player.velocity = player.step_velocity(player.velocity, _delta)
 	
 	var collision := player.move_and_collide(player.velocity * _delta)
 	if collision:
 		var normal := collision.get_normal()
 		if player.velocity.dot(normal) < 0.0:
-			player.velocity = player.apply_spin_on_wall(player.velocity, normal)
-			player.active_curve *= player.curve_kept_on_bounce
+			player.velocity = player.velocity.bounce(normal) * player.bounciness
 		
 	if player.velocity.length() < player.stop_speed:
 		player.velocity = Vector2.ZERO
@@ -32,7 +31,6 @@ func physics_update(_delta: float) -> void:
 func unhandled_event(_event: InputEvent) -> void:
 	if _event.is_action_pressed("cast") and player.spell:
 		cast_pressed.emit()
-	#if _event.is_action_pressed("throw"):
-		#if player.throw_ability.throw():
-			#pass
+	if _event.is_action_pressed("ability"):
+		player.use_ability()
 	

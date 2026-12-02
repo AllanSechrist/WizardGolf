@@ -82,18 +82,18 @@ func knock(new_velocity: Vector2) -> void:
 		return
 	velocity = new_velocity
 	
-# ------ THROWN ---------
-func can_be_grabbed() -> bool:
-	return not (is_dead or _sinking or is_held)
-	
-func grab() -> void:
-	is_held = true
-	velocity = Vector2.ZERO
-	
-func release(new_velocity: Vector2) -> void:
-	is_held = false
-	hold_ended.emit()
-	knock(new_velocity)
+# ------ THROWN (DEFUNCT)---------
+#func can_be_grabbed() -> bool:
+	#return not (is_dead or _sinking or is_held)
+	#
+#func grab() -> void:
+	#is_held = true
+	#velocity = Vector2.ZERO
+	#
+#func release(new_velocity: Vector2) -> void:
+	#is_held = false
+	#hold_ended.emit()
+	#knock(new_velocity)
 	
 # --------------------------------
 
@@ -101,8 +101,7 @@ func _on_hitbox_body_entered(body: Node2D) -> void:
 	if body is not PlayerCharacter:
 		return
 	var player := body as PlayerCharacter
-	var state = player.fsm.current_state
-	if state and state.has_method("on_enemy_contact") and state.on_enemy_contact(self):
+	if player.handle_enemy_contact(self):
 		return
 	if player.velocity.length() < min_hit_speed:
 		return
@@ -116,10 +115,8 @@ func _on_hitbox_body_entered(body: Node2D) -> void:
 	var total := player_mass + mass
 	var enemy_speed := (1.0 + hit_restitution) * player_mass / total * velocity_normal
 	var player_velocity_normal_after := (player_mass - hit_restitution * mass) / total * velocity_normal
-	var pre_hit_speed := player.velocity.length()
 	knock(normal * enemy_speed)
 	player.apply_hit_response(normal * (player_velocity_normal_after - velocity_normal))
-	player.apply_spin_on_enemy_hit(normal, velocity_normal, pre_hit_speed)
 	
 func is_settled() -> bool:
 	if is_dead:

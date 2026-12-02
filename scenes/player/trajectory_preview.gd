@@ -21,7 +21,6 @@ func simulate_trajectory() -> Array[Vector2]:
 	var pos := player.global_position
 	var dir := player.get_launch_direction()
 	var vel := dir * player.full_power_shot # always previews a full charge
-	var curve := player.shot_curve * player.get_curve_sign(dir)
 	var dt := 1.0 / Engine.physics_ticks_per_second # same step size as Rolling
 
 	var full_distance: float = (player.full_power_shot ** 2) / (2.0 * maxf(player.friction, 0.0001))
@@ -38,7 +37,7 @@ func simulate_trajectory() -> Array[Vector2]:
 	var bounces := 0
 
 	for i in max_sim_steps:
-		vel = player.step_velocity(vel, curve, dt)
+		vel = player.step_velocity(vel, dt)
 		if vel.length() < player.stop_speed or travelled >= preview_distance:
 			break
 
@@ -54,7 +53,6 @@ func simulate_trajectory() -> Array[Vector2]:
 				break
 			bounces += 1
 			vel = vel.bounce(hit.normal) * player.bounciness
-			curve *= player.curve_kept_on_bounce
 			pos += hit.normal * 0.5 # nudge off the wall
 			since_dot = 0.0
 			continue
