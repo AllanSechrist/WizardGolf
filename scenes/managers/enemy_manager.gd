@@ -1,7 +1,6 @@
 extends Node2D
 class_name EnemyManager
 
-signal update_score(amount: int)
 signal enemy_defeated(enemy: Enemy, cause: StringName, remaining: int)
 signal all_enemies_defeated
 
@@ -32,8 +31,9 @@ func _spawn(point: EnemySpawnPoint) -> void:
 	alive_enemies.append(enemy)
 	
 func _on_enemy_defeated(enemy: Enemy, cause: StringName) -> void:
+	if enemy not in alive_enemies:
+		return
 	alive_enemies.erase(enemy)
-	update_score.emit(1)
 	
 	enemy_defeated.emit(enemy, cause, alive_enemies.size())
 	if alive_enemies.is_empty():
@@ -46,5 +46,5 @@ func all_settled() -> bool:
 	return true
 	
 func wait_until_settled() -> void:
-	while not all_settled():
+	while is_inside_tree() and not all_settled():
 		await get_tree().physics_frame

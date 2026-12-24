@@ -3,8 +3,8 @@ class_name PlayerRollingState
 
 var player: PlayerCharacter
 
-signal cast_pressed
-signal stopped
+signal cast_requested
+signal movement_finished
 
 func enter() -> void:
 	player = actor as PlayerCharacter
@@ -26,11 +26,11 @@ func physics_update(_delta: float) -> void:
 		
 	if player.velocity.length() < player.stop_speed:
 		player.velocity = Vector2.ZERO
-		stopped.emit()
+		movement_finished.emit()
 		
 func unhandled_event(_event: InputEvent) -> void:
 	if _event.is_action_pressed("cast") and player.spell:
-		cast_pressed.emit()
+		cast_requested.emit()
 	if _event.is_action_pressed("ability"):
 		player.use_ability()
 	

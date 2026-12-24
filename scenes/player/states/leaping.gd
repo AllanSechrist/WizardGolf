@@ -10,7 +10,7 @@ const ENEMY_MASK := 1 << 2
 var player: PlayerCharacter
 var _saved_layer: int
 
-signal stopped
+signal movement_finished
 
 func enter() -> void:
 	player = actor as PlayerCharacter
@@ -46,7 +46,7 @@ func _on_landed() -> void:
 	_resolve_landing()
 	player.collision_layer = _saved_layer
 	Effects.shake(shake_strength, shake_duration)
-	stopped.emit()
+	movement_finished.emit()
 
 func _resolve_landing() -> void:
 	var leap = _get_leap_settings()

@@ -16,4 +16,12 @@ Expect CHECKS 31 FAILURES 0. The last three checks intentionally warn about miss
 - Drop one caltrop while rolling. Repeated attempts should leave movement intact. Replace an unused trap next round. Confirm single-use kills score once.
 - Press 1 shortly before contact at speed. A hit throws backwards and allows another throw immediately. Missing the 0.15 s window gives 0.35 s cooldown.
 - Check leap landing, wall clearance, stomps, knockback and selection lock.
-- Play three rounds in different orders. Wait for moving or sinking enemies before selection advances. Confirm four enemies and one point per defeat. Level clear remains a console message.
+- Play three rounds in different orders. Wait for moving or sinking enemies before selection advances. Confirm four enemies and one point per defeat. After the last kill the current shot finishes, selection locks and the camera stays available.
+
+## Phase 2
+
+    godot --headless --fixed-fps 60 --script res://tests/phase_two.gd
+
+Expect CHECKS 48 FAILURES 0. This suite drives state transitions and enemy events directly. It covers immediate cast completion, duplicate defeats, clearing during fireball, leap, charging and pocket resolution, and unloading during settlement.
+
+For manual testing, finish separate runs by Fireball, stomp and pocket. Verify that each awards the fourth point once, preserves the final turn number, clears selection and prints one level-cleared message. Camera controls should remain available. Restart the sandbox for a fresh run.

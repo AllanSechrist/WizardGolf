@@ -1,7 +1,7 @@
 extends State
 class_name PlayerFireballState
 
-signal stopped
+signal movement_finished
 var player: PlayerCharacter
 var _wizard_data: WizardData
 var _saved_mask: int
@@ -23,7 +23,7 @@ func physics_update(delta: float) -> void:
 		Effects.shake()
 	if player.velocity.length() < player.data.stop_speed:
 		player.velocity = Vector2.ZERO
-		stopped.emit()
+		movement_finished.emit()
 
 func on_enemy_contact(enemy: Enemy) -> bool:
 	enemy.die(&"fireball")

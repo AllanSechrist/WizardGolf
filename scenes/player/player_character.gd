@@ -91,36 +91,45 @@ func _on_state_changed() -> void:
 	_refresh_preview()
 	
 func _grounded() -> void:
-	var grounded_state := fsm.change_state(PlayerGroundedState) as PlayerGroundedState
-	grounded_state.shoot_pressed.connect(_aiming, CONNECT_ONE_SHOT)
-	
+	var state := PlayerGroundedState.new()
+	state.shoot_pressed.connect(_aiming, CONNECT_ONE_SHOT)
+	fsm.change_state(state)
+
 func _aiming() -> void:
-	var aiming_state := fsm.change_state(PlayerAimingState) as PlayerAimingState
-	aiming_state.shoot_pressed.connect(_charging, CONNECT_ONE_SHOT)
-	
+	var state := PlayerAimingState.new()
+	state.shoot_pressed.connect(_charging, CONNECT_ONE_SHOT)
+	fsm.change_state(state)
+
 func _charging() -> void:
-	var charging_state := fsm.change_state(PlayerChargingState) as PlayerChargingState
-	charging_state.shoot_pressed.connect(_launch, CONNECT_ONE_SHOT)
+	var state := PlayerChargingState.new()
+	state.shoot_pressed.connect(_launch, CONNECT_ONE_SHOT)
+	fsm.change_state(state)
 
 func _leaping() -> void:
-	var leaping_state := fsm.change_state(PlayerLeapingState) as PlayerLeapingState
-	leaping_state.stopped.connect(_on_shot_finished, CONNECT_ONE_SHOT)
+	var state := PlayerLeapingState.new()
+	state.movement_finished.connect(end_turn, CONNECT_ONE_SHOT)
+	fsm.change_state(state)
 
 func _rolling() -> void:
-	var rolling_state := fsm.change_state(PlayerRollingState) as PlayerRollingState
-	rolling_state.cast_pressed.connect(_casting)
-	rolling_state.stopped.connect(_on_shot_finished, CONNECT_ONE_SHOT)
-	
+	var state := PlayerRollingState.new()
+	state.cast_requested.connect(_casting)
+	state.movement_finished.connect(end_turn, CONNECT_ONE_SHOT)
+	fsm.change_state(state)
+
 func _casting() -> void:
 	if not try_cast_spell():
 		return
-	var casting_state = fsm.change_state(data.get_cast_state())
-	if casting_state.has_signal("cast_pressed"):
-		casting_state.cast_pressed.connect(_rolling, CONNECT_ONE_SHOT)
-	casting_state.stopped.connect(_on_shot_finished, CONNECT_ONE_SHOT)
-	
+	var state = data.get_cast_state().new()
+	if state.has_signal("resume_requested"):
+		state.resume_requested.connect(_rolling, CONNECT_ONE_SHOT)
+	state.movement_finished.connect(end_turn, CONNECT_ONE_SHOT)
+	fsm.change_state(state)
+
 func _unselected() -> void:
-	var _unselected_state := fsm.change_state(PlayerUnselectedState) as PlayerUnselectedState
+	fsm.change_state(PlayerUnselectedState.new())
+
+func is_in_motion_state() -> bool:
+	return fsm.current_state.has_signal("movement_finished")
 
 func _launch() -> void:
 	if data.get_shot_state() == PlayerLeapingState:
@@ -231,11 +240,9 @@ func turn_start() -> void:
 	if ability:
 		ability.reset()
 		
-func _on_shot_finished() -> void:
+func end_turn() -> void:
+	if not is_selected or not can_act:
+		return
 	can_act = false
 	_grounded()
-	end_turn.call_deferred()
-
-func end_turn() -> void:
-	can_act = false
 	turn_finished.emit()

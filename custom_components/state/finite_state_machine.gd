@@ -18,19 +18,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if current_state:
 		current_state.unhandled_event(event)
 		
-func change_state(new_state_class: GDScript) -> State:
+# Callers connect transitions before handing the state to the FSM.
+func change_state(next: State) -> void:
 	if current_state:
 		current_state.exit()
-		current_state = null
-		
-	var next = new_state_class.new()
-	if not next is State:
-		push_error("FSM: Class %s does not extend State." % new_state_class)
-		return null
-		
 	current_state = next
-	current_state.actor = parent
-	current_state.enter()
-	state_changed.emit()
-	
-	return current_state
+	next.actor = parent
+	next.enter()
+	# Instant states can transition again during enter().
+	if current_state == next:
+		state_changed.emit()

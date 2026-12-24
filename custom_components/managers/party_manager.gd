@@ -8,7 +8,8 @@ signal party_turn_finished
 var party: Array[PlayerCharacter] = []
 var selected: PlayerCharacter
 var _acted: Array[PlayerCharacter] = []
-var _resolving := false
+enum Phase { WAITING, ACTIVE, RESOLVING, FINISHED }
+var phase := Phase.WAITING
 
 func _ready() -> void:
 	for child in get_children():
@@ -18,18 +19,21 @@ func _ready() -> void:
 	start_party_turn()
 	
 func start_party_turn() -> void:
+	if phase != Phase.WAITING:
+		return
 	if party.is_empty():
 		push_warning("PartyManager has no playable characters")
 		return
 	_acted.clear()
 	for character in party:
 		character.turn_start()
+	phase = Phase.ACTIVE
 	select(party[0])
 	print("Turn Start!")
 	
 func can_switch() -> bool:
 	# only switch while current character is idle and nothing is still moving
-	if _resolving:
+	if phase != Phase.ACTIVE:
 		return false
 	return selected == null or selected.fsm.current_state is PlayerGroundedState
 	
@@ -56,19 +60,30 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	
 func _on_character_turn_finished(character: PlayerCharacter) -> void:
-	if _resolving or character != selected or character in _acted or character.can_act:
+	if phase != Phase.ACTIVE or character != selected or character in _acted or character.can_act:
 		return
 	_acted.append(character)
-	_resolving = true
+	phase = Phase.RESOLVING
 	shot_finished.emit(character)
 
 func continue_turn() -> void:
-	if not _resolving:
+	if phase != Phase.RESOLVING:
 		return
-	_resolving = false
 	if _acted.size() == party.size():
 		selected.deselect()
 		selected = null
+		phase = Phase.WAITING
 		party_turn_finished.emit()
 	else:
+		phase = Phase.ACTIVE
 		select_next()
+
+func finish_level() -> void:
+	phase = Phase.FINISHED
+	if selected:
+		selected.wand.visible = false
+		selected.deselect()
+		selected = null
+	for character in party:
+		character.can_act = false
+		character.can_cast = false

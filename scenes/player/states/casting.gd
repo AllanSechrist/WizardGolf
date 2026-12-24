@@ -3,8 +3,8 @@ class_name PlayerCastingState
 
 var player: PlayerCharacter
 
-signal stopped
-signal cast_pressed
+signal movement_finished
+signal resume_requested
 
 func enter() -> void:
 	#player.spell.play_effect()
@@ -24,11 +24,11 @@ func physics_update(_delta: float) -> void:
 		player.velocity = player.velocity.bounce(collision.get_normal()) * player.bounciness
 		
 	if player.velocity == Vector2.ZERO:
-		stopped.emit()
+		movement_finished.emit()
 		return
 		
 	if !Effects.is_time_slow:
-		cast_pressed.emit()
+		resume_requested.emit()
 		return
 	
 func unhandled_event(event: InputEvent) -> void:
