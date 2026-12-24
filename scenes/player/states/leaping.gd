@@ -4,7 +4,6 @@ class_name PlayerLeapingState
 @export var shake_strength := 4.0
 @export var shake_duration := 0.2
 
-const LANDING_STEP := 4.0
 const ENEMY_MASK := 1 << 2
 
 var player: PlayerCharacter
@@ -19,10 +18,7 @@ func enter() -> void:
 	player = actor as PlayerCharacter
 	var dir := player.direction_snapshot
 	player.direction_snapshot = Vector2.ZERO
-	var distance := lerpf(leap.min_distance, leap.max_distance, player.shot_power)
-	
-	var start := player.global_position
-	var target := _find_landing(start, start + dir * distance)
+	var target := leap.landing_position(player, dir, player.shot_power)
 	
 	
 	player.velocity = Vector2.ZERO
@@ -76,25 +72,3 @@ func _get_enemies_in_radius(center: Vector2, radius: float) -> Array[Enemy]:
 		if enemy:
 			enemies.append(enemy)
 	return enemies
-
-func _find_landing(start: Vector2, target: Vector2) -> Vector2:
-	var shape_node: CollisionShape2D = player.get_node("CollisionShape2D")
-	var space := player.get_world_2d().direct_space_state
-	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = shape_node.shape
-	query.collision_mask = player.collision_mask
-	query.exclude = [player.get_rid()]
-	
-	var offset := target - start
-	var dist := offset.length()
-	if is_zero_approx(dist):
-		return start
-	var dir := offset / dist
-	
-	while dist > 0.0:
-		var pos := start + dir * dist
-		query.transform = Transform2D(0.0, pos + shape_node.position)
-		if space.intersect_shape(query, 1).is_empty():
-			return pos
-		dist -= LANDING_STEP
-	return start

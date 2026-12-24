@@ -10,13 +10,44 @@ class_name TrajectoryPreview
 @export var max_sim_steps := 600
 @export var max_bounces := 1
 
-func _process(_delta: float) -> void:
+var _points: Array[Vector2] = []
+var _landing: Vector2
+var _has_prediction := false
+
+func _ready() -> void:
+	visibility_changed.connect(_invalidate)
+
+func _invalidate() -> void:
+	_has_prediction = false
 	queue_redraw()
-	
+
+func _physics_process(_delta: float) -> void:
+	if not is_visible_in_tree() or not player or not player.move_style:
+		return
+	var leap := player.move_style as LeapMove
+	if leap:
+		var charging := player.fsm.current_state is PlayerChargingState
+		var direction := player.direction_snapshot if charging else player.get_launch_direction()
+		_landing = leap.landing_position(player, direction, player.shot_power if charging else 1.0)
+	else:
+		_points = simulate_trajectory()
+	_has_prediction = true
+	queue_redraw()
+
 func _draw() -> void:
-	for point in simulate_trajectory():
-		draw_circle(to_local(point), dot_radius, dot_color)
-		
+	if not _has_prediction or not player:
+		return
+	var leap := player.move_style as LeapMove
+	if leap:
+		var center := to_local(_landing)
+		draw_arc(center, leap.knockback_radius, 0, TAU, 64, Color(1, 0.8, 0.4, 0.65), 1.0)
+		draw_circle(center, leap.stomp_radius, Color(1, 0.55, 0.2, 0.24))
+		draw_arc(center, leap.stomp_radius, 0, TAU, 32, Color(1, 0.65, 0.3), 1.0)
+		draw_circle(center, dot_radius, Color.WHITE)
+	else:
+		for point in _points:
+			draw_circle(to_local(point), dot_radius, dot_color)
+
 func simulate_trajectory() -> Array[Vector2]:
 	var pos := player.global_position
 	var dir := player.get_launch_direction()
@@ -65,16 +96,4 @@ func simulate_trajectory() -> Array[Vector2]:
 			since_dot -= dot_spacing
 			points.append(pos)
 
-	return points
-	
-func _dotted_segment(from: Vector2, to: Vector2) -> Array[Vector2]:
-	var points: Array[Vector2] = []
-	var segment_length := from.distance_to(to)
-	if segment_length <= 0.0:
-		return points
-		
-	var dot_count := int(segment_length / dot_spacing)
-	for i in range(1, dot_count + 1):
-		points.append(from.lerp(to, (i * dot_spacing) / segment_length))
-		
 	return points

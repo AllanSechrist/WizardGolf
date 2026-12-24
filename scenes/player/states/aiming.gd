@@ -7,13 +7,6 @@ signal shoot_pressed
 
 func enter() -> void:
 	player = actor as PlayerCharacter
-	player.wand.visible = true
-	
-func physics_update(_delta: float) -> void:
-	if not player:
-		return
-		
-	player.aim()
 
 func unhandled_event(event: InputEvent) -> void:
 	if not player.can_act:

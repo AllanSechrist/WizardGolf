@@ -154,9 +154,7 @@ func die(cause: StringName = &"unknown") -> void:
 		return
 	is_dead = true
 	if death_effect:
-		var fx := death_effect.instantiate()
-		get_tree().current_scene.add_child(fx)
-		fx.global_position = global_position
+		Effects.spawn(death_effect, global_position)
 	defeated.emit(self, cause)
 	print("Enemy Sunk!")
 	queue_free()

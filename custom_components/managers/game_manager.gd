@@ -24,7 +24,7 @@ func _ready() -> void:
 	party_manager.party_turn_finished.connect(_on_party_turn_finished)
 	party_manager.selection_changed.connect(_on_selection_changed)
 	for character in party_manager.party:
-		character.cast_icon_change.connect(_on_character_cast_icon_change.bind(character))
+		character.cast_availability_changed.connect(_on_character_cast_availability_changed.bind(character))
 
 	hud.update_score(score)
 	hud.update_turn(turn)
@@ -46,18 +46,11 @@ func _on_selection_changed(character: PlayerCharacter) -> void:
 	
 # -------------------------------------------
 func _update_hud_for(character: PlayerCharacter) -> void:
-	hud.update_spell(character.spell)
-	_change_icon(character.can_cast)
-	
-func _on_character_cast_icon_change(can_cast: bool, character: PlayerCharacter) -> void:
-	if character == party_manager.selected:
-		_change_icon(can_cast)
+	hud.update_spell(character.spell, character.can_cast)
 
-func _change_icon(can_cast: bool) -> void:
-	if can_cast:
-		hud.fade_in_icon()
-	else:
-		hud.fade_out_icon()
+func _on_character_cast_availability_changed(available: bool, character: PlayerCharacter) -> void:
+	if character == party_manager.selected:
+		hud.update_spell(character.spell, available)
 
 func _on_enemy_defeated(_enemy: Enemy, _cause: StringName, _remaining: int) -> void:
 	score += 1
@@ -92,6 +85,6 @@ func _on_shot_finished(_character: PlayerCharacter) -> void:
 func _finish_level() -> void:
 	outcome = Outcome.CLEARED
 	party_manager.finish_level()
-	hud.update_spell(null)
+	hud.update_spell(null, false)
 	print("level cleared!")
 	level_cleared.emit(score, turn)

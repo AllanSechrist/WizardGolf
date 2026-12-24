@@ -66,13 +66,13 @@ func run() -> void:
 	shoot.action = "shoot"
 	shoot.pressed = true
 	warrior.fsm._unhandled_input(shoot)
-	check(warrior.wand.visible and not party.can_switch(), "aim locks selection")
+	check(warrior.get_node("Pivot/Wand").visible and not party.can_switch(), "aim locks selection")
 	warrior.fsm._unhandled_input(shoot)
-	check(warrior.power_meter.visible, "charging starts")
+	check(warrior.get_node("PowerMeter").visible, "charging starts")
 	warrior.direction_snapshot = Vector2.RIGHT
 	warrior.shot_power = 0.1
 	warrior.fsm._unhandled_input(shoot)
-	check(not warrior.power_meter.visible and warrior.collision_layer == 0, "launch exits charge")
+	check(not warrior.get_node("PowerMeter").visible and warrior.collision_layer == 0, "launch exits charge")
 	enemy.die()
 	check(results.is_empty(), "wait for leap")
 	for frame in 60:
@@ -113,7 +113,7 @@ func run() -> void:
 	level = sandbox()
 	level.party_manager.selected._charging()
 	level.enemy_manager.alive_enemies.front().die()
-	check(not level.get_node("PartyManager/Warrior").power_meter.visible, "charge cancelled")
+	check(not level.get_node("PartyManager/Warrior").get_node("PowerMeter").visible, "charge cancelled")
 	check_clear(level)
 	level.free()
 

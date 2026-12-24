@@ -16,10 +16,7 @@ func enter() -> void:
 	if not _resuming:
 		player.velocity = player.direction_snapshot * player.get_launch_speed()
 		player.direction_snapshot = Vector2.ZERO
-		player.trigger_explosion()
-	player.trajectory_preview.visible = false
-	player.wand.visible = false
-	#TODO Animation player update
+		player.roll_launched.emit()
 	
 func physics_update(_delta: float) -> void:
 	if not player:

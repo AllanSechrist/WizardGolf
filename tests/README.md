@@ -38,3 +38,13 @@ Expect CHECKS 18 FAILURES 0. The tests use temporary character definitions in me
 - Spell.create_cast_state defaults to instant casting. Override it for specialized movement or interactive input. The player validates and casts once before state entry.
 - A movement that supports casting overrides allows_cast and emits cast_requested. Finish the action with movement_finished, or emit resume_requested from a spell to return to movement. Override on_enemy_contact only when the action handles the hit.
 - Treat authored data as templates. Change numeric stats on the actor and settings on its runtime spell, ability or movement resource. Nested assets such as textures and PackedScenes remain shared.
+
+## Phase 4
+
+    godot --headless --fixed-fps 60 --script res://tests/phase_four.gd
+
+Expect CHECKS 19 FAILURES 0. Run at 60 fixed FPS for tween and meter checks. Headless tests inspect node state and preview coordinates. Verify actual rendering and responsiveness in the sandbox.
+
+- Warrior aiming shows the full-charge landing point. During charging the direction locks and the point tracks power. Check landing near walls. The inner disc marks the stomp radius and the outer ring shows the knockback query radius.
+- Wizard and Thief retain full-power dotted aim previews. Dots disappear when charging. Check one launch burst per roll, no second burst after Caltrops and a moving Fireball trail.
+- Switch rapidly and verify one reticle, the correct spell, fading on use and reset next round. Check for lingering wand, meter or marker after a clear.

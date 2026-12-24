@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" uid="uid://dhjnadck7cxei" path="res://scenes/FX/spin/spin_particles.tscn" id="8_ryjgy"]
 [ext_resource type="Script" uid="uid://qrtyrpuqkapt" path="res://scenes/player/spell_debug_draw.gd" id="9_wvac4"]
 
+[ext_resource type="Script" uid="uid://d1shlsqxkne5o" path="res://scenes/player/player_presentation.gd" id="10_view"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qek5x"]
 bg_color = Color(0.060530342, 0.060530365, 0.060530297, 1)
 
@@ -94,3 +96,6 @@ texture = ExtResource("7_f85ux")
 
 [node name="SpellDebugDraw" type="Node2D" parent="." unique_id=1180919244]
 script = ExtResource("9_wvac4")
+
+[node name="Presentation" type="Node" parent="."]
+script = ExtResource("10_view")

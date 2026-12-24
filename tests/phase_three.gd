@@ -72,7 +72,7 @@ func run() -> void:
 	check(root.get_node("Effects").is_time_slow, "interactive spell")
 	redirect.velocity = Vector2.ZERO
 	redirect.fsm.current_state.physics_update(0.01)
-	check(Engine.time_scale == 1.0 and not redirect.wand.visible, "redirect cleanup")
+	check(Engine.time_scale == 1.0 and not redirect.get_node("Pivot/Wand").visible, "redirect cleanup")
 	var leap_data = thief.duplicate()
 	leap_data.move_style = warrior.move_style
 	var jumper = actor(leap_data)

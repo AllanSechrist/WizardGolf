@@ -22,20 +22,11 @@ func update_score(new_score: int) -> void:
 func update_turn(new_turn: int) -> void:
 	turn.text = "Turn: %d" % new_turn
 	
-func update_spell(spell: Spell) -> void:
+func update_spell(spell: Spell, available: bool) -> void:
 	spell_icon.texture = spell.icon if spell else null
-	
-func create_fade_tween(color: Color) -> void:
 	if fade_tween:
 		fade_tween.kill()
+	var alpha := 1.0 if spell and available else 0.5
 	fade_tween = create_tween()
 	fade_tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	fade_tween.tween_property(spell_panel, "modulate", color, fade_speed)
-
-func fade_out_icon() -> void:
-	var fade_out = Color(1,1,1,0.5)
-	create_fade_tween(fade_out)
-	
-func fade_in_icon() -> void:
-	var fade_in = Color(1,1,1,1)
-	create_fade_tween(fade_in)
+	fade_tween.tween_property(spell_panel, "modulate:a", alpha, fade_speed)

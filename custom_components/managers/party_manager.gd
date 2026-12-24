@@ -81,7 +81,6 @@ func continue_turn() -> void:
 func finish_level() -> void:
 	phase = Phase.FINISHED
 	if selected:
-		selected.wand.visible = false
 		selected.deselect()
 		selected = null
 	for character in party:
