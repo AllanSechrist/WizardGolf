@@ -54,9 +54,12 @@ var can_cast := false:
 const ExplosionEffect := preload("res://scenes/FX/explosion/explosion.tscn")
 
 func _ready() -> void:
+	if not data:
+		push_warning("%s is missing CharacterData" % name)
+		queue_free()
+		return
 	add_to_group("players")
-	if data:
-		_apply_data()
+	_apply_data()
 	_refresh_preview()
 	power_meter.visible = false
 	selection_reticle.visible = is_selected
@@ -105,10 +108,12 @@ func _leaping() -> void:
 
 func _rolling() -> void:
 	var rolling_state := fsm.change_state(PlayerRollingState) as PlayerRollingState
-	rolling_state.cast_pressed.connect(_casting, CONNECT_ONE_SHOT)
+	rolling_state.cast_pressed.connect(_casting)
 	rolling_state.stopped.connect(_on_shot_finished, CONNECT_ONE_SHOT)
 	
 func _casting() -> void:
+	if not try_cast_spell():
+		return
 	var casting_state = fsm.change_state(data.get_cast_state())
 	if casting_state.has_signal("cast_pressed"):
 		casting_state.cast_pressed.connect(_rolling, CONNECT_ONE_SHOT)
@@ -177,13 +182,14 @@ func toggle_reticle_off() -> void:
 	selection_reticle.visible = false
 	
 # --------- SPELLS ----------
-func cast_spell() -> void:
-	if can_cast and spell:
-		spell.cast(self)
-		can_cast = false
-	else:
-		print("That spell is on cooldown!")
-		#TODO Play Sound
+func try_cast_spell() -> bool:
+	if not is_selected or not can_act or not can_cast or not spell:
+		return false
+	if not fsm.current_state is PlayerRollingState or not spell.is_castable(self):
+		return false
+	can_cast = false
+	spell.cast(self)
+	return true
 
 # ---------- ABILITY -------------
 
@@ -221,13 +227,12 @@ func deselect() -> void:
 
 func turn_start() -> void:
 	can_act = true
-	await get_tree().create_timer(1.0).timeout # simulate animation delay
-	if spell:
-		can_cast = true
+	can_cast = spell != null
 	if ability:
 		ability.reset()
 		
 func _on_shot_finished() -> void:
+	can_act = false
 	_grounded()
 	end_turn.call_deferred()
 

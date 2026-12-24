@@ -21,6 +21,9 @@ func _ready() -> void:
 		_spawn(point)
 
 func _spawn(point: EnemySpawnPoint) -> void:
+	if not point.enemy_data:
+		push_warning("%s is missing EnemyData" % point.name)
+		return
 	var enemy: Enemy = enemy_scene.instantiate()
 	enemy.data = point.enemy_data
 	enemy_container.add_child(enemy)

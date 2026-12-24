@@ -12,12 +12,15 @@ var _resolving := false
 
 func _ready() -> void:
 	for child in get_children():
-		if child is PlayerCharacter:
+		if child is PlayerCharacter and child.data:
 			party.append(child)
 			child.turn_finished.connect(_on_character_turn_finished.bind(child))
 	start_party_turn()
 	
 func start_party_turn() -> void:
+	if party.is_empty():
+		push_warning("PartyManager has no playable characters")
+		return
 	_acted.clear()
 	for character in party:
 		character.turn_start()
@@ -31,7 +34,7 @@ func can_switch() -> bool:
 	return selected == null or selected.fsm.current_state is PlayerGroundedState
 	
 func select(character: PlayerCharacter) -> void:
-	if not can_switch() or character in _acted:
+	if not can_switch() or character not in party or character in _acted:
 		return
 	if selected:
 		selected.deselect()
@@ -53,11 +56,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	
 func _on_character_turn_finished(character: PlayerCharacter) -> void:
+	if _resolving or character != selected or character in _acted or character.can_act:
+		return
 	_acted.append(character)
 	_resolving = true
 	shot_finished.emit(character)
 
 func continue_turn() -> void:
+	if not _resolving:
+		return
 	_resolving = false
 	if _acted.size() == party.size():
 		selected.deselect()

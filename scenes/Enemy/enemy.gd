@@ -26,10 +26,13 @@ var is_held := false
 var hold_tween: Tween
 
 func _ready() -> void:
+	if not data:
+		push_warning("%s is missing EnemyData" % name)
+		queue_free()
+		return
 	add_to_group("enemies")
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
-	if data:
-		_apply_data()
+	_apply_data()
 	hitbox.body_entered.connect(_on_hitbox_body_entered)
 	
 func _apply_data() -> void:

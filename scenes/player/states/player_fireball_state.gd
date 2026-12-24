@@ -10,10 +10,6 @@ func enter() -> void:
 	player = actor as PlayerCharacter
 	_wizard_data = player.data as WizardData
 	_saved_mask = player.collision_mask
-	player.cast_spell()
-	if player.velocity.is_zero_approx():
-		stopped.emit()
-		return
 	player.collision_mask &= ~_wizard_data.pass_through_layers
 
 func exit() -> void:

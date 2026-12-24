@@ -8,7 +8,6 @@ var player: PlayerCharacter
 
 func enter() -> void:
 	player = actor as PlayerCharacter
-	player.cast_spell()
 	if player.velocity.is_zero_approx():
 		stopped.emit.call_deferred()
 	else:

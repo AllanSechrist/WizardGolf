@@ -9,6 +9,9 @@ var player: PlayerCharacter
 func setup(character: PlayerCharacter) -> void:
 	player = character
 	
+func process(_delta: float) -> void:
+	pass
+
 func press() -> void:
 	pass
 	
