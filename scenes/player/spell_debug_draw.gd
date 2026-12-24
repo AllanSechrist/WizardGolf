@@ -5,17 +5,17 @@ class_name SpellDebugDraw
 @onready var player := get_parent() as PlayerCharacter
 
 func _ready() -> void:
-	top_level = true 
+	top_level = true
 	z_index = 100
-	visible = enabled and OS.is_debug_build()
+	visible = false
+	set_process(enabled and OS.is_debug_build())
 
 func _process(_delta: float) -> void:
-	if not visible:
-		return
-	global_position = player.global_position
-	queue_redraw()
+	visible = player.is_selected and player.spell != null
+	if visible:
+		global_position = player.global_position
+		queue_redraw()
 
 func _draw() -> void:
-	if not player.is_selected or player.spell == null:
-		return
-	player.spell.draw_debug(self, player)
+	if player.is_selected and player.spell:
+		player.spell.draw_debug(self, player)

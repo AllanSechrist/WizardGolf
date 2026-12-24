@@ -13,7 +13,6 @@ func _ready() -> void:
 	one_shot = false
 	_update_direction()
 	emitting = true
-	print("Follow!")
 	
 func _process(delta: float) -> void:
 	if _stopping:

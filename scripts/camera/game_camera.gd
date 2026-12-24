@@ -102,10 +102,8 @@ func exit_overview(time := overview_time) -> void:
 func toggle_overview() -> void:
 	if mode == Mode.OVERVIEW:
 		exit_overview()
-		print("EXIT OVERVIEW")
 	else:
 		show_overview()
-		print("SHOW_OVERVIEW")
 		
 func shake(strength: float = 4.0, duration: float = 0.2, shakes: int = 6) -> void:
 	if shake_tween and shake_tween.is_running():

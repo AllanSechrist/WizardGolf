@@ -48,3 +48,17 @@ Expect CHECKS 19 FAILURES 0. Run at 60 fixed FPS for tween and meter checks. Hea
 - Warrior aiming shows the full-charge landing point. During charging the direction locks and the point tracks power. Check landing near walls. The inner disc marks the stomp radius and the outer ring shows the knockback query radius.
 - Wizard and Thief retain full-power dotted aim previews. Dots disappear when charging. Check one launch burst per roll, no second burst after Caltrops and a moving Fireball trail.
 - Switch rapidly and verify one reticle, the correct spell, fading on use and reset next round. Check for lingering wand, meter or marker after a clear.
+
+## Phase 5
+
+After importing with Godot 4.8, run the dependency checks from the project root.
+
+    godot --headless --script res://tests/phase_five.gd
+
+Expect zero failures. The check count grows as resources are added. This loads gameplay scripts and definitions, instantiates scenes outside the tree, checks saved dependencies and UIDs, and checks that active input actions have bindings. Run phases 1–4 as well for gameplay coverage.
+
+### Project layout
+
+- Manager scripts live in custom_components/managers. The reusable EnemyManager scene stays in scenes/managers.
+- Character definitions reference spells under custom_resources/spells and abilities under custom_resources/abilities. Caltrops uses the caltrops folder. Throw is bound to the ability action.
+- Keep script UID sidecars with their scripts. Verify moved dependencies after a clean import and check the sandbox for missing resources.

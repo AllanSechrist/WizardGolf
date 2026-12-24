@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://cmxx4du4aac0c" path="res://assets/Tiles/tile_0097.png" id="1_uxlwy"]
 [ext_resource type="Texture2D" uid="uid://b54rljwkuxnd7" path="res://assets/UI/vines-eerie-1.png" id="3_0maet"]
 [ext_resource type="Texture2D" uid="uid://c8sh7hiri8o60" path="res://assets/Tiles/tile_0104.png" id="3_cf1gg"]
-[ext_resource type="Script" uid="uid://dj1trfep5i3iq" path="res://custom_resources/spells/bear_trap/caltrops.gd" id="4_4uyk4"]
+[ext_resource type="Script" uid="uid://dj1trfep5i3iq" path="res://custom_resources/spells/caltrops/caltrops.gd" id="4_4uyk4"]
 [ext_resource type="PackedScene" uid="uid://c2o3k1ladp2rq" path="res://scenes/spells/caltrop.tscn" id="5_utecq"]
 
 [sub_resource type="Resource" id="Resource_utecq"]

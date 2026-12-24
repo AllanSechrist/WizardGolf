@@ -28,6 +28,3 @@ func _prune_traps() -> void:
 	
 func play_effect() -> void:
 	Effects.shake()
-	
-#func _on_trap_removed(trap: Caltrops) -> void:
-	#_traps.erase(trap)

@@ -11,7 +11,6 @@ var outcome := Outcome.PLAYING
 @onready var hud: HUD = $HUD
 @onready var camera_2d: Camera2D = $Camera2D
 
-@export var pan_time := 1.0
 @export var switch_pan_time := 0.4
 
 var score := 0

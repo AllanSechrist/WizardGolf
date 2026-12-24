@@ -13,7 +13,6 @@ signal roll_launched
 
 var min_shot: float
 var full_power_shot: float
-var gravity: float
 var bounciness: float
 var friction: float
 var mass: float
@@ -55,7 +54,6 @@ func _apply_data() -> void:
 		ability.setup(self)
 	min_shot = data.min_shot
 	full_power_shot = data.full_power_shot
-	gravity = data.gravity
 	bounciness = data.bounciness
 	friction = data.friction
 	mass = data.mass

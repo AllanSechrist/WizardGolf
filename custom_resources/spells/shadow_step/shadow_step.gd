@@ -22,4 +22,3 @@ func spell_action() -> void:
 	var speed := player.velocity.length()
 	var new_direction := player.get_launch_direction() * redirect_speed_keep
 	player.velocity = new_direction * speed
-	print("redirect: before=", speed, " after=", player.velocity.length())

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://736ratg10yft"]
 
-[ext_resource type="Script" uid="uid://cml78sievh21h" path="res://scenes/managers/enemy_manager.gd" id="1_tfsap"]
+[ext_resource type="Script" uid="uid://cml78sievh21h" path="res://custom_components/managers/enemy_manager.gd" id="1_tfsap"]
 
 [node name="EnemyManager" type="Node2D" unique_id=24938188]
 script = ExtResource("1_tfsap")

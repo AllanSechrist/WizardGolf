@@ -25,7 +25,6 @@ func spell_action() -> void:
 
 func play_effect() -> void:
 	if effect_scene:
-		print("spell!")
 		var parent: Node = player if attach_to_caster else null
 		Effects.spawn(effect_scene, player.global_position, parent)
 		

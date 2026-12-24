@@ -2,7 +2,6 @@ extends CharacterBody2D
 class_name Enemy
 
 signal defeated(enemy: Enemy, cause: StringName)
-signal hold_ended
 
 @export var data: EnemyData
 @export var death_effect: PackedScene
@@ -22,8 +21,6 @@ var min_hit_speed: float
 var spell: Spell
 var is_dead := false
 var _sinking := false
-var is_held := false
-var hold_tween: Tween
 
 func _ready() -> void:
 	if not data:
@@ -85,21 +82,6 @@ func knock(new_velocity: Vector2) -> void:
 		return
 	velocity = new_velocity
 	
-# ------ THROWN (DEFUNCT)---------
-#func can_be_grabbed() -> bool:
-	#return not (is_dead or _sinking or is_held)
-	#
-#func grab() -> void:
-	#is_held = true
-	#velocity = Vector2.ZERO
-	#
-#func release(new_velocity: Vector2) -> void:
-	#is_held = false
-	#hold_ended.emit()
-	#knock(new_velocity)
-	
-# --------------------------------
-
 func _on_hitbox_body_entered(body: Node2D) -> void:
 	if body is not PlayerCharacter:
 		return
@@ -132,12 +114,6 @@ func fall_into_pocket(pocket: Node2D) -> void:
 	if is_dead or _sinking:
 		return
 		
-	if is_held:
-		is_held = false
-		if hold_tween and hold_tween.is_valid():
-			hold_tween.kill()
-		hold_ended.emit()
-		
 	_sinking = true
 	velocity = Vector2.ZERO
 	collision_shape_2d.set_deferred("disabled", true)
@@ -156,5 +132,4 @@ func die(cause: StringName = &"unknown") -> void:
 	if death_effect:
 		Effects.spawn(death_effect, global_position)
 	defeated.emit(self, cause)
-	print("Enemy Sunk!")
 	queue_free()

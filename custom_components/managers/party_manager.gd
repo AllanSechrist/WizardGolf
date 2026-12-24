@@ -29,7 +29,6 @@ func start_party_turn() -> void:
 		character.turn_start()
 	phase = Phase.ACTIVE
 	select(party[0])
-	print("Turn Start!")
 	
 func can_switch() -> bool:
 	# only switch while current character is idle and nothing is still moving
