@@ -8,5 +8,5 @@ class_name LeapMove
 @export var knockback_radius := 32.0
 @export var knockback_strength := 250.0
 
-func get_shot_state() -> GDScript:
-	return PlayerLeapingState
+func create_state(_resuming := false) -> PlayerActionState:
+	return PlayerLeapingState.new(self)

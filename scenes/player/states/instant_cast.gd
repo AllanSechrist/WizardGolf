@@ -1,8 +1,5 @@
-extends State
+extends PlayerActionState
 class_name PlayerInstantCastState
-
-signal movement_finished
-signal resume_requested
 
 var player: PlayerCharacter
 

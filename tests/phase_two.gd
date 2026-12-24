@@ -45,7 +45,7 @@ func run() -> void:
 	var wizard = party.selected
 	var mask_before = wizard.collision_mask
 	wizard.velocity = Vector2.RIGHT * 100
-	wizard._rolling()
+	wizard._resume_movement()
 	wizard._casting()
 	wizard.handle_enemy_contact(enemy)
 	enemy.defeated.emit(enemy, &"duplicate")
@@ -87,7 +87,7 @@ func run() -> void:
 	party.selected.end_turn()
 	party.selected.end_turn()
 	var thief = party.selected
-	thief._rolling()
+	thief._resume_movement()
 	thief.velocity = Vector2.ZERO
 	var completions := []
 	thief.turn_finished.connect(func(): completions.append(true))

@@ -1,5 +1,6 @@
 extends Resource
 class_name MoveStyle
 
-func get_shot_state() -> GDScript:
-	return PlayerRollingState
+# Rolling is the default. Resuming a shot must preserve its current velocity.
+func create_state(resuming := false) -> PlayerActionState:
+	return PlayerRollingState.new(resuming)

@@ -1,13 +1,22 @@
-extends State
+extends PlayerActionState
 class_name PlayerRollingState
 
 var player: PlayerCharacter
 
-signal cast_requested
-signal movement_finished
+var _resuming: bool
+
+func _init(resuming: bool) -> void:
+	_resuming = resuming
+
+func allows_cast() -> bool:
+	return true
 
 func enter() -> void:
 	player = actor as PlayerCharacter
+	if not _resuming:
+		player.velocity = player.direction_snapshot * player.get_launch_speed()
+		player.direction_snapshot = Vector2.ZERO
+		player.trigger_explosion()
 	player.trajectory_preview.visible = false
 	player.wand.visible = false
 	#TODO Animation player update

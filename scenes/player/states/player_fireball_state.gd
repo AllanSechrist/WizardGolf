@@ -1,16 +1,17 @@
-extends State
+extends PlayerActionState
 class_name PlayerFireballState
 
-signal movement_finished
 var player: PlayerCharacter
-var _wizard_data: WizardData
+var _pass_through_layers: int
 var _saved_mask: int
+
+func _init(layers: int) -> void:
+	_pass_through_layers = layers
 
 func enter() -> void:
 	player = actor as PlayerCharacter
-	_wizard_data = player.data as WizardData
 	_saved_mask = player.collision_mask
-	player.collision_mask &= ~_wizard_data.pass_through_layers
+	player.collision_mask &= ~_pass_through_layers
 
 func exit() -> void:
 	player.collision_mask = _saved_mask
@@ -21,7 +22,7 @@ func physics_update(delta: float) -> void:
 		# Enemies are masked out, so this is a wall: stop dead, no bounce
 		player.velocity = Vector2.ZERO
 		Effects.shake()
-	if player.velocity.length() < player.data.stop_speed:
+	if player.velocity.length() < player.stop_speed:
 		player.velocity = Vector2.ZERO
 		movement_finished.emit()
 

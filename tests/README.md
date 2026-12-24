@@ -25,3 +25,16 @@ Expect CHECKS 31 FAILURES 0. The last three checks intentionally warn about miss
 Expect CHECKS 48 FAILURES 0. This suite drives state transitions and enemy events directly. It covers immediate cast completion, duplicate defeats, clearing during fireball, leap, charging and pocket resolution, and unloading during settlement.
 
 For manual testing, finish separate runs by Fireball, stomp and pocket. Verify that each awards the fourth point once, preserves the final turn number, clears selection and prints one level-cleared message. Camera controls should remain available. Restart the sandbox for a fresh run.
+
+## Phase 3
+
+    godot --headless --fixed-fps 60 --script res://tests/phase_three.gd
+
+Expect CHECKS 18 FAILURES 0. The tests use temporary character definitions in memory. The sandbox roster stays unchanged. Check real launches, resuming after Caltrops, Fireball contact and wall stop, and leap timing in the sandbox.
+
+### Adding actions
+
+- Set CharacterData.move_style to a MoveStyle resource. Leaving it empty uses rolling. Override create_state(resuming) to return a fresh PlayerActionState. A resumed movement should keep current velocity and avoid replaying launch effects.
+- Spell.create_cast_state defaults to instant casting. Override it for specialized movement or interactive input. The player validates and casts once before state entry.
+- A movement that supports casting overrides allows_cast and emits cast_requested. Finish the action with movement_finished, or emit resume_requested from a spell to return to movement. Override on_enemy_contact only when the action handles the hit.
+- Treat authored data as templates. Change numeric stats on the actor and settings on its runtime spell, ability or movement resource. Nested assets such as textures and PackedScenes remain shared.

@@ -1,4 +1,4 @@
-extends State
+extends PlayerActionState
 class_name PlayerLeapingState
 
 @export var shake_strength := 4.0
@@ -10,11 +10,13 @@ const ENEMY_MASK := 1 << 2
 var player: PlayerCharacter
 var _saved_layer: int
 
-signal movement_finished
+var leap: LeapMove
+
+func _init(settings: LeapMove) -> void:
+	leap = settings
 
 func enter() -> void:
 	player = actor as PlayerCharacter
-	var leap = _get_leap_settings()
 	var dir := player.direction_snapshot
 	player.direction_snapshot = Vector2.ZERO
 	var distance := lerpf(leap.min_distance, leap.max_distance, player.shot_power)
@@ -49,7 +51,6 @@ func _on_landed() -> void:
 	movement_finished.emit()
 
 func _resolve_landing() -> void:
-	var leap = _get_leap_settings()
 	var center := player.global_position
 
 	for enemy in _get_enemies_in_radius(center, leap.knockback_radius):
@@ -97,6 +98,3 @@ func _find_landing(start: Vector2, target: Vector2) -> Vector2:
 			return pos
 		dist -= LANDING_STEP
 	return start
-	
-func _get_leap_settings():
-	return player.data.move_style

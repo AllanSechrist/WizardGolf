@@ -29,7 +29,6 @@ var linear_damp: float
 var stop_speed: float
 
 var shot_power: float = 0.0
-var shot_direction := Vector2.ZERO
 var _meter_time: float = 0.0
 
 var can_act := true
@@ -68,6 +67,7 @@ func _ready() -> void:
 	fsm.state_changed.connect(_on_state_changed)
 	fsm_debug_label.text = fsm.current_state.get_script().get_global_name()
 	
+# Snapshot stats and mutable resources per actor. Textures and packed scenes stay shared.
 func _apply_data() -> void:
 	character.texture = data.icon
 	wand.texture = data.weapon
@@ -84,7 +84,7 @@ func _apply_data() -> void:
 	meter_speed = data.meter_speed
 	linear_damp = data.linear_damp
 	stop_speed = data.stop_speed
-	move_style = data.move_style
+	move_style = data.move_style.duplicate() if data.move_style else MoveStyle.new()
 # -------------- STATE --------------
 func _on_state_changed() -> void:
 	fsm_debug_label.text = fsm.current_state.get_script().get_global_name()
@@ -105,38 +105,27 @@ func _charging() -> void:
 	state.shoot_pressed.connect(_launch, CONNECT_ONE_SHOT)
 	fsm.change_state(state)
 
-func _leaping() -> void:
-	var state := PlayerLeapingState.new()
+func _enter_action(state: PlayerActionState) -> void:
 	state.movement_finished.connect(end_turn, CONNECT_ONE_SHOT)
+	state.cast_requested.connect(_casting)
+	state.resume_requested.connect(_resume_movement, CONNECT_ONE_SHOT)
 	fsm.change_state(state)
 
-func _rolling() -> void:
-	var state := PlayerRollingState.new()
-	state.cast_requested.connect(_casting)
-	state.movement_finished.connect(end_turn, CONNECT_ONE_SHOT)
-	fsm.change_state(state)
+func _launch() -> void:
+	_enter_action(move_style.create_state())
+
+func _resume_movement() -> void:
+	_enter_action(move_style.create_state(true))
 
 func _casting() -> void:
-	if not try_cast_spell():
-		return
-	var state = data.get_cast_state().new()
-	if state.has_signal("resume_requested"):
-		state.resume_requested.connect(_rolling, CONNECT_ONE_SHOT)
-	state.movement_finished.connect(end_turn, CONNECT_ONE_SHOT)
-	fsm.change_state(state)
+	if try_cast_spell():
+		_enter_action(spell.create_cast_state())
 
 func _unselected() -> void:
 	fsm.change_state(PlayerUnselectedState.new())
 
 func is_in_motion_state() -> bool:
-	return fsm.current_state.has_signal("movement_finished")
-
-func _launch() -> void:
-	if data.get_shot_state() == PlayerLeapingState:
-		_leaping()
-	else:
-		trigger_explosion()
-		_rolling()
+	return fsm.current_state is PlayerActionState
 
 # --------------------------------------
 func aim() -> void:
@@ -161,12 +150,9 @@ func step_velocity(vector: Vector2, delta: float) -> Vector2:
 	return vector
 # --------- FX --------------
 func trigger_explosion() -> void:
-	shot_direction = direction_snapshot
-	velocity = direction_snapshot * get_launch_speed()
 	var fx := ExplosionEffect.instantiate()
 	fx.global_position = global_position
 	get_tree().current_scene.add_child(fx)
-	direction_snapshot = Vector2.ZERO
 	
 # --------- METER ---------
 func update_power_meter(delta: float) -> void:
@@ -194,7 +180,8 @@ func toggle_reticle_off() -> void:
 func try_cast_spell() -> bool:
 	if not is_selected or not can_act or not can_cast or not spell:
 		return false
-	if not fsm.current_state is PlayerRollingState or not spell.is_castable(self):
+	var action := fsm.current_state as PlayerActionState
+	if not action or not action.allows_cast() or not spell.is_castable(self):
 		return false
 	can_cast = false
 	spell.cast(self)
@@ -214,8 +201,8 @@ func use_ability() -> void:
 func handle_enemy_contact(enemy: Enemy) -> bool:
 	if ability and ability.on_enemy_contact(enemy):
 		return true
-	var state := fsm.current_state
-	return state.has_method("on_enemy_contact") and state.on_enemy_contact(enemy)
+	var action := fsm.current_state as PlayerActionState
+	return action != null and action.on_enemy_contact(enemy)
 	
 
 # --------- PREVIEW ----------

@@ -32,7 +32,7 @@ func run() -> void:
 	check(level.hud.spell_icon.texture == null, "warrior clears icon")
 	party.select_next()
 	wizard.velocity = Vector2(100, 0)
-	wizard._rolling()
+	wizard._resume_movement()
 	var roll = wizard.fsm.current_state
 	var event := InputEventAction.new()
 	event.action = "cast"
@@ -55,7 +55,7 @@ func run() -> void:
 	wizard.turn_finished.emit()
 	check(party.selected == thief and level.turn == 1, "ignore stale completion")
 	thief.velocity = Vector2(100, 0)
-	thief._rolling()
+	thief._resume_movement()
 	thief.fsm.current_state.unhandled_event(event)
 	await physics_frame
 	await physics_frame
@@ -90,7 +90,7 @@ func run() -> void:
 	check(not wizard.can_cast, "no delayed reset")
 	var enemy = level.enemy_manager.alive_enemies[0]
 	party.select_next()
-	thief._rolling()
+	thief._resume_movement()
 	thief.velocity = Vector2(100, 0)
 	event.action = "ability"
 	thief.fsm.current_state.unhandled_event(event)

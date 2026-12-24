@@ -1,10 +1,7 @@
-extends State
+extends PlayerActionState
 class_name PlayerCastingState
 
 var player: PlayerCharacter
-
-signal movement_finished
-signal resume_requested
 
 func enter() -> void:
 	#player.spell.play_effect()
@@ -35,7 +32,9 @@ func unhandled_event(event: InputEvent) -> void:
 	if event.is_action_pressed("shoot") and Effects.is_time_slow:
 		player.spell.spell_action()
 		Effects.end_time_slow()
-		
 
-#func exit() -> void:
-	#player.hide_power_meter()
+func exit() -> void:
+	player.wand.visible = false
+	player.trajectory_preview.visible = false
+	if Effects.is_time_slow:
+		Effects.end_time_slow()

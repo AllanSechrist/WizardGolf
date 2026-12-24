@@ -11,6 +11,9 @@ signal finished
 
 var player: PlayerCharacter
 
+func create_cast_state() -> PlayerActionState:
+	return PlayerInstantCastState.new()
+
 func is_castable(character: PlayerCharacter) -> bool:
 	return true
 

@@ -12,11 +12,11 @@ script = ExtResource("3_qf1w4")
 icon = ExtResource("4_sb0vh")
 effect_scene = ExtResource("3_f1x4c")
 attach_to_caster = true
+pass_through_layers = 4
 metadata/_custom_type_script = "uid://dmwv56ytwbuvg"
 
 [resource]
 script = ExtResource("1_qoto1")
-pass_through_layers = 4
 icon = ExtResource("1_u6710")
 weapon = ExtResource("4_f1x4c")
 spell = SubResource("Resource_sb0vh")

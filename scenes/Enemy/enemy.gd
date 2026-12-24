@@ -37,7 +37,7 @@ func _ready() -> void:
 	
 func _apply_data() -> void:
 	sprite_2d.texture = data.sprite
-	spell = data.spell
+	spell = data.spell.duplicate() if data.spell else null
 	friction = data.friction
 	mass = data.mass
 	wall_bounce = data.wall_bounce
