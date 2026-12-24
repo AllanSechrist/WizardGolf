@@ -55,10 +55,30 @@ After importing with Godot 4.8, run the dependency checks from the project root.
 
     godot --headless --script res://tests/phase_five.gd
 
-Expect zero failures. The check count grows as resources are added. This loads gameplay scripts and definitions, instantiates scenes outside the tree, checks saved dependencies and UIDs, and checks that active input actions have bindings. Run phases 1–4 as well for gameplay coverage.
+Expect zero failures. The check count grows as resources are added. This loads gameplay scripts and definitions, instantiates scenes outside the tree, checks saved dependencies and UIDs, and checks that active input actions have bindings. Run phases 1â€“4 as well for gameplay coverage.
 
 ### Project layout
 
 - Manager scripts live in custom_components/managers. The reusable EnemyManager scene stays in scenes/managers.
 - Character definitions reference spells under custom_resources/spells and abilities under custom_resources/abilities. Caltrops uses the caltrops folder. Throw is bound to the ability action.
 - Keep script UID sidecars with their scripts. Verify moved dependencies after a clean import and check the sandbox for missing resources.
+
+## Phase 6
+
+Run with Godot 4.8 from the project root after import.
+
+    godot --headless --fixed-fps 60 --script res://tests/phase_six.gd
+    godot --headless --fixed-fps 60 --script res://tests/benchmark.gd
+    godot --windowed --disable-vsync --fixed-fps 60 --script res://tests/benchmark.gd
+
+Expect 13 checks and zero failures from phase_six. The benchmark prints timings without machine-specific pass thresholds. Keep the mouse still. Fixed FPS advances the simulation by 1/60 s per step without waiting for real time. Frame intervals are wall-clock samples between process frames, including scheduling and rendering overhead. These are not GPU timings or a prediction of gameplay FPS.
+
+Only put a level root in the static_preview_geometry group when world-layer obstacles stay fixed. Remove the group for moving walls or destructible terrain. Charging and non-world masks always recalculate. For manual playtesting, hold aim, pan and recenter, then change direction slightly. Check dots against walls and make sure the leap marker follows the charge and disappears on release.
+
+### Reference measurements
+
+Windows, Godot 4.8 stable, D3D12 Forward+, RTX 3060 Laptop GPU. Baseline commit 01e559e. In a single rendered run with three alternating pairs, each sample used 30 warm-up and 180 measured frames. Fixed rolling aim medians in microseconds were 735, 730, 732 uncached and 363, 367, 371 cached. Corresponding p95 values were 3076, 2350, 2314 and 2362, 2117, 1573. Moving aim still runs the full simulation.
+
+In that run, median frame intervals were 700 us for a stationary Fireball emitter and 833 us with repeated bursts. The trail was freed. Moving 4, 32 and 128 enemies took 333, 402 and 913 us per frame respectively. The benchmark uses separated, off-camera actors to isolate physics rather than crowded collisions. All-settled scans took 0.90, 6.00 and 23.88 us. No particle or enemy tuning was changed.
+
+After teardown at iterations 5 and 30, both samples had 2 nodes, 0 orphans and 1605 objects. Static memory rose 288 bytes. This short test cannot rule out long-session leaks. Load, instantiate and free took a median 45.1 ms versus 2.68 ms when retaining the PackedScene. Consider retention if a future restart flow needs it. The benchmark alone retains a scene for comparison.

@@ -13,24 +13,45 @@ class_name TrajectoryPreview
 var _points: Array[Vector2] = []
 var _landing: Vector2
 var _has_prediction := false
+var _last_inputs: Array = []
+const WORLD_MASK := 1
 
 func _ready() -> void:
 	visibility_changed.connect(_invalidate)
+	_invalidate()
 
 func _invalidate() -> void:
 	_has_prediction = false
+	set_physics_process(is_visible_in_tree())
 	queue_redraw()
 
 func _physics_process(_delta: float) -> void:
 	if not is_visible_in_tree() or not player or not player.move_style:
 		return
 	var leap := player.move_style as LeapMove
-	if leap:
-		var charging := player.fsm.current_state is PlayerChargingState
-		var direction := player.direction_snapshot if charging else player.get_launch_direction()
-		_landing = leap.landing_position(player, direction, player.shot_power if charging else 1.0)
+	var charging := player.fsm.current_state is PlayerChargingState
+	var direction := player.direction_snapshot if charging else player.get_launch_direction()
+	var power := player.shot_power if charging else 1.0
+	# Only opt in for fixed world walls. Dynamic masks and charging always resimulate.
+	var scene := get_tree().current_scene
+	var mask := player.collision_mask if leap else collision_mask
+	if not charging and mask == WORLD_MASK and scene and scene.is_in_group("static_preview_geometry"):
+		var inputs := [global_transform, player.global_position, direction, player.move_style, dot_radius]
+		if leap:
+			inputs.append_array([leap.min_distance, leap.max_distance, leap.stomp_radius, leap.knockback_radius])
+		else:
+			inputs.append_array([player.full_power_shot, player.stop_speed, player.friction,
+				player.linear_damp, player.bounciness, preview_length_ratio, dot_spacing,
+				max_bounces, max_sim_steps, Engine.physics_ticks_per_second, dot_color])
+		if _has_prediction and inputs == _last_inputs:
+			return
+		_last_inputs = inputs
 	else:
-		_points = simulate_trajectory()
+		_last_inputs.clear()
+	if leap:
+		_landing = leap.landing_position(player, direction, power)
+	else:
+		_points = simulate_trajectory(direction)
 	_has_prediction = true
 	queue_redraw()
 
@@ -48,9 +69,8 @@ func _draw() -> void:
 		for point in _points:
 			draw_circle(to_local(point), dot_radius, dot_color)
 
-func simulate_trajectory() -> Array[Vector2]:
+func simulate_trajectory(dir := player.get_launch_direction()) -> Array[Vector2]:
 	var pos := player.global_position
-	var dir := player.get_launch_direction()
 	var vel := dir * player.full_power_shot # always previews a full charge
 	var dt := 1.0 / Engine.physics_ticks_per_second # same step size as Rolling
 
