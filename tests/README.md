@@ -22,7 +22,7 @@ Expect CHECKS 31 FAILURES 0. The last three checks intentionally warn about miss
 
     godot --headless --fixed-fps 60 --script res://tests/phase_two.gd
 
-Expect CHECKS 48 FAILURES 0. This suite drives state transitions and enemy events directly. It covers immediate cast completion, duplicate defeats, clearing during fireball, leap, charging and pocket resolution, and unloading during settlement.
+Expect CHECKS 75 FAILURES 0. Zero and negative settlement speeds fall back to the EnemyData default at runtime. Positive speeds and authored data stay unchanged. Stationary enemies allow turn progression while moving or sinking enemies still block it. Late contacts with dead or sinking enemies must leave player velocity and the Throw window unchanged. Live enemies must still receive momentum and throws. This suite drives state transitions and enemy events directly. It covers immediate cast completion, duplicate defeats, clearing during fireball, leap, charging and pocket resolution, and unloading during settlement.
 
 For manual testing, finish separate runs by Fireball, stomp and pocket. Verify that each awards the fourth point once, preserves the final turn number, clears selection and prints one level-cleared message. Camera controls should remain available. Restart the sandbox for a fresh run.
 

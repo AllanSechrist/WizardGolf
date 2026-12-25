@@ -40,6 +40,9 @@ func _apply_data() -> void:
 	wall_bounce = data.wall_bounce
 	ball_restitution = data.ball_restitution
 	settle_speed = data.settle_speed
+	# A strict speed threshold must allow a stationary enemy to settle.
+	if settle_speed <= 0.0:
+		settle_speed = EnemyData.new().settle_speed
 	hit_restitution = data.hit_restitution
 	min_hit_speed = data.min_hit_speed
 	
@@ -83,7 +86,7 @@ func knock(new_velocity: Vector2) -> void:
 	velocity = new_velocity
 	
 func _on_hitbox_body_entered(body: Node2D) -> void:
-	if body is not PlayerCharacter:
+	if is_dead or _sinking or body is not PlayerCharacter:
 		return
 	var player := body as PlayerCharacter
 	if player.handle_enemy_contact(self):

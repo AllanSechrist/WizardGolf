@@ -37,7 +37,68 @@ func check_clear(level) -> void:
 	for actor in party.party:
 		check(not actor.can_act and not actor.is_selected, "inactive " + actor.name)
 
+func check_late_contacts() -> void:
+	var level = load("res://scenes/levels/sandbox/sandbox.tscn").instantiate()
+	root.add_child(level)
+	current_scene = level
+	var thief = level.party_manager.get_node("Thief")
+	level.party_manager.select(thief)
+	var incoming := Vector2.RIGHT * 100
+	thief.velocity = incoming
+	thief._resume_movement()
+	var enemies = level.enemy_manager.alive_enemies
+	var live = enemies[0]
+	var dead = enemies[1]
+	var sinking = enemies[2]
+	for enemy in [live, dead, sinking]:
+		enemy.global_position = thief.global_position + Vector2.RIGHT * 10
+
+	# Deliver contacts before deferred hitbox shutdown and queued deletion.
+	dead.die()
+	sinking.fall_into_pocket(level.get_node("Pockets/Pocket"))
+	for enemy in [dead, sinking]:
+		thief.velocity = incoming
+		enemy.hitbox.body_entered.emit(thief)
+		check(thief.velocity == incoming, "no deflection from " + ("dead" if enemy == dead else "sinking") + " enemy")
+	thief.velocity = incoming
+	live.hitbox.body_entered.emit(thief)
+	check(thief.velocity != incoming and live.velocity.x > 0, "live collision transfers momentum")
+
+	thief.velocity = incoming
+	thief.use_ability()
+	dead.hitbox.body_entered.emit(thief)
+	check(thief.ability._window_left > 0, "dead enemy preserves throw")
+	sinking.hitbox.body_entered.emit(thief)
+	check(thief.ability._window_left > 0, "sinking enemy preserves throw")
+	live.hitbox.body_entered.emit(thief)
+	check(thief.ability._window_left == 0 and live.velocity == -incoming, "live enemy receives throw")
+	level.free()
+
+func check_settle_speed(speed: float) -> void:
+	var level = sandbox()
+	var manager = level.enemy_manager
+	var enemy = manager.alive_enemies.front()
+	enemy.data = enemy.data.duplicate()
+	enemy.data.settle_speed = speed
+	enemy._apply_data()
+	var expected: float = speed if speed > 0.0 else enemy.data.get_script().new().settle_speed
+	var label := " (settle_speed=%s)" % speed
+	check(enemy.settle_speed == expected, "runtime settlement threshold" + label)
+	check(enemy.data.settle_speed == speed, "authored threshold unchanged" + label)
+	enemy.velocity = Vector2.RIGHT * 100
+	check(not manager.all_settled(), "moving enemy blocks settlement" + label)
+	enemy.velocity = Vector2.ZERO
+	check(manager.all_settled(), "stationary enemy settles" + label)
+	level.party_manager.selected.end_turn()
+	check(level.party_manager.selected == level.party_manager.get_node("Wizard"), "turn advances" + label)
+	enemy.fall_into_pocket(level.get_node("Pockets/Pocket"))
+	check(not manager.all_settled(), "sinking enemy blocks settlement" + label)
+	level.free()
+
 func run() -> void:
+	for speed in [0.0, -1.0, 0.001]:
+		check_settle_speed(speed)
+	check_late_contacts()
 	var level = sandbox()
 	var party = level.party_manager
 	var enemy = level.enemy_manager.alive_enemies.front()
