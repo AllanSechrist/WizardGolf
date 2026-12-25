@@ -22,7 +22,14 @@ func update_score(new_score: int) -> void:
 func update_turn(new_turn: int) -> void:
 	turn.text = "Turn: %d" % new_turn
 	
+func update_action(character: PlayerCharacter) -> void:
+	var action: TextureRect = %ActionIcon
+	action.texture = character.data.action_icon if character else null
+	action.visible = action.texture != null
+	action.size_flags_horizontal = Control.SIZE_SHRINK_END if character and character.spell else Control.SIZE_SHRINK_BEGIN
+
 func update_spell(spell: Spell, available: bool) -> void:
+	spell_panel.visible = spell != null
 	spell_icon.texture = spell.icon if spell else null
 	if fade_tween:
 		fade_tween.kill()

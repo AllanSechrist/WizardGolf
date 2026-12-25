@@ -1,10 +1,10 @@
 extends Spell
-class_name Caltrops
+class_name BombSpell
 
 @export var trap_scene: PackedScene
 @export var max_traps := 1
 
-var _traps: Array[Caltrop] = []
+var _traps: Array[Bomb] = []
 
 func cast(character: PlayerCharacter) -> void:
 	super.cast(character)
@@ -18,7 +18,7 @@ func spell_action() -> void:
 	while _traps.size() >= max_traps and not _traps.is_empty():
 		_traps.pop_front().queue_free()
 		
-	var trap: Caltrop = trap_scene.instantiate()
+	var trap: Bomb = trap_scene.instantiate()
 	player.get_tree().current_scene.add_child(trap)
 	trap.global_position = player.global_position
 	_traps.append(trap)

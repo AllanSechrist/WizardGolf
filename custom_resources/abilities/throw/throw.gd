@@ -13,7 +13,6 @@ func press() -> void:
 	if _window_left > 0.0 or _cooldown_left > 0.0:
 		return
 	_window_left = window
-	# add visual/audio effect here
 	
 func process(delta: float) -> void:
 	if _window_left > 0.0:
@@ -31,7 +30,7 @@ func on_enemy_contact(enemy: Enemy) -> bool:
 		return false
 	_window_left = 0.0 # success: allow the player to use it again without cooldown
 	enemy.knock(-v.normalized() * v.length() * throw_transfer)
-	Effects.shake() # replace later, for now to show a successful throw
+	Effects.grab_impact(player.global_position.lerp(enemy.global_position, 0.5))
 	return true
 	
 func reset() -> void:

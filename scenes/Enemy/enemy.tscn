@@ -1,7 +1,9 @@
 [gd_scene format=3 uid="uid://d0m4sgnenj6sh"]
 
 [ext_resource type="Script" uid="uid://dqi4ykdjr4e5k" path="res://scenes/Enemy/enemy.gd" id="1_84vye"]
-[ext_resource type="Texture2D" uid="uid://1hm8tdw220b3" path="res://assets/Tiles/tile_0124.png" id="1_muyyy"]
+[ext_resource type="Texture2D" path="res://assets/pixel/slime.png" id="1_muyyy"]
+
+[ext_resource type="Texture2D" path="res://assets/meadow/shade.png" id="shade"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_84vye"]
 radius = 8.0
@@ -13,6 +15,10 @@ radius = 8.0
 collision_layer = 4
 collision_mask = 5
 script = ExtResource("1_84vye")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+position = Vector2(0, 6)
+texture = ExtResource("shade")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1192797497]
 texture = ExtResource("1_muyyy")

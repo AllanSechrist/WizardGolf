@@ -17,7 +17,7 @@ func _ready() -> void:
 		return
 	$"../Character".texture = player.data.icon
 	wand.texture = player.data.weapon
-	debug_label.visible = OS.is_debug_build()
+	debug_label.visible = OS.is_debug_build() and "--fsm-debug" in OS.get_cmdline_user_args()
 	fsm.state_changed.connect(_refresh)
 	player.charge_changed.connect(_on_charge_changed)
 	player.roll_launched.connect(_on_roll_launched)

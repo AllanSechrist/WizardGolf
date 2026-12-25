@@ -17,6 +17,9 @@
 [ext_resource type="Resource" uid="uid://cpk5lapi2kh82" path="res://custom_resources/characters/wizard/wizard.tres" id="13_rtrq2"]
 [ext_resource type="PackedScene" uid="uid://edbm2gyyx1ue" path="res://scenes/pocket/pocket.tscn" id="17_rtrq2"]
 
+[ext_resource type="Texture2D" path="res://assets/meadow/glade.png" id="field"]
+[ext_resource type="Texture2D" path="res://assets/meadow/cliffs.png" id="wall"]
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_hxtk3"]
 texture = ExtResource("1_espmd")
 0:0/0 = 0
@@ -28,6 +31,16 @@ sources/0 = SubResource("TileSetAtlasSource_hxtk3")
 
 [node name="Sandbox" type="Node2D" unique_id=1238270693 groups=["static_preview_geometry"]]
 script = ExtResource("1_caqlm")
+
+[node name="Meadow" type="Sprite2D" parent="."]
+z_index = -5
+position = Vector2(512, 272)
+texture = ExtResource("field")
+
+[node name="Cliffs" type="Sprite2D" parent="."]
+z_index = -2
+position = Vector2(512, 272)
+texture = ExtResource("wall")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=461109513 node_paths=PackedStringArray("bounds_source")]
 script = ExtResource("2_qehtm")
@@ -75,6 +88,7 @@ position = Vector2(199, 292)
 
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=1787881906]
 tile_map_data = PackedByteArray("AAApAAwAAAAAAAAAAAApAA0AAAAAAAAAAAApAA4AAAAAAAAAAAApAA8AAAAAAAAAAAApABAAAAAAAAAAAAApABEAAAAAAAAAAAApABIAAAAAAAAAAAApABMAAAAAAAAAAAApABQAAAAAAAAAAAApABUAAAAAAAAAAAApABYAAAAAAAAAAAAoABYAAAAAAAAAAAAnABYAAAAAAAAAAAAmABYAAAAAAAAAAAAlABYAAAAAAAAAAAAkABYAAAAAAAAAAAAjABYAAAAAAAAAAAAiABYAAAAAAAAAAAAhABYAAAAAAAAAAAAgABYAAAAAAAAAAAAfABYAAAAAAAAAAAAeABYAAAAAAAAAAAAdABYAAAAAAAAAAAAcABYAAAAAAAAAAAAbABYAAAAAAAAAAAAaABYAAAAAAAAAAAAZABYAAAAAAAAAAAAYABYAAAAAAAAAAAAXABYAAAAAAAAAAAAWABYAAAAAAAAAAAAWABUAAAAAAAAAAAAWABQAAAAAAAAAAAAWABMAAAAAAAAAAAAWABIAAAAAAAAAAAAWABEAAAAAAAAAAAAWABAAAAAAAAAAAAAWAA8AAAAAAAAAAAAWAA4AAAAAAAAAAAAWAA0AAAAAAAAAAAAWAAwAAAAAAAAAAAApAAsAAAAAAAAAAAAoAAsAAAAAAAAAAAAnAAsAAAAAAAAAAAAmAAsAAAAAAAAAAAAlAAsAAAAAAAAAAAAkAAsAAAAAAAAAAAAjAAsAAAAAAAAAAAAiAAsAAAAAAAAAAAAhAAsAAAAAAAAAAAAgAAsAAAAAAAAAAAAfAAsAAAAAAAAAAAAeAAsAAAAAAAAAAAAdAAsAAAAAAAAAAAAcAAsAAAAAAAAAAAAbAAsAAAAAAAAAAAAaAAsAAAAAAAAAAAAZAAsAAAAAAAAAAAAYAAsAAAAAAAAAAAAXAAsAAAAAAAAAAAAWAAsAAAAAAAAAAAA=")
+self_modulate = Color(1, 1, 1, 0)
 tile_set = SubResource("TileSet_de53b")
 
 [node name="HUD" parent="." unique_id=1723985637 instance=ExtResource("5_3p4x5")]

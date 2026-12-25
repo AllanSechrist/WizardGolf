@@ -92,5 +92,9 @@ func run() -> void:
 	enemy.data = enemy_data
 	world.add_child(enemy)
 	check(enemy.spell != null and enemy.spell != enemy_data.spell, "enemy owns spell")
+	# Allow the real-time audio driver to release the short-lived Fireball playback.
+	world.free()
+	OS.delay_msec(100)
+	await process_frame
 	print("CHECKS ", checks, " FAILURES ", failures)
 	quit(1 if failures else 0)

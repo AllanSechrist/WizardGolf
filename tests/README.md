@@ -11,9 +11,9 @@ Expect CHECKS 31 FAILURES 0. The last three checks intentionally warn about miss
 
 ## Playtest
 
-- Tab through Warrior, Wizard and Thief. Confirm blank, Fireball and Caltrops icons respectively.
+- Tab through Warrior, Wizard and Thief. Confirm Leap, Fireball and Bomb icons respectively, with Throw at bottom right for the Thief.
 - Fireball immediately after launch. Verify trail, contact kills, wall stop and next-round availability.
-- Drop one caltrop while rolling. Repeated attempts should leave movement intact. Replace an unused trap next round. Confirm single-use kills score once.
+- Drop one bomb while rolling. Repeated attempts should leave movement intact. Replace an unused trap next round. Confirm single-use kills score once.
 - Press 1 shortly before contact at speed. A hit throws backwards and allows another throw immediately. Missing the 0.15 s window gives 0.35 s cooldown.
 - Check leap landing, wall clearance, stomps, knockback and selection lock.
 - Play three rounds in different orders. Wait for moving or sinking enemies before selection advances. Confirm four enemies and one point per defeat. After the last kill the current shot finishes, selection locks and the camera stays available.
@@ -30,7 +30,7 @@ For manual testing, finish separate runs by Fireball, stomp and pocket. Verify t
 
     godot --headless --fixed-fps 60 --script res://tests/phase_three.gd
 
-Expect CHECKS 18 FAILURES 0. The tests use temporary character definitions in memory. The sandbox roster stays unchanged. Check real launches, resuming after Caltrops, Fireball contact and wall stop, and leap timing in the sandbox.
+Expect CHECKS 18 FAILURES 0. The tests use temporary character definitions in memory. The sandbox roster stays unchanged. Check real launches, resuming after Bomb, Fireball contact and wall stop, and leap timing in the sandbox.
 
 ### Adding actions
 
@@ -46,7 +46,7 @@ Expect CHECKS 18 FAILURES 0. The tests use temporary character definitions in me
 Expect CHECKS 19 FAILURES 0. Run at 60 fixed FPS for tween and meter checks. Headless tests inspect node state and preview coordinates. Verify actual rendering and responsiveness in the sandbox.
 
 - Warrior aiming shows the full-charge landing point. During charging the direction locks and the point tracks power. Check landing near walls. The inner disc marks the stomp radius and the outer ring shows the knockback query radius.
-- Wizard and Thief retain full-power dotted aim previews. Dots disappear when charging. Check one launch burst per roll, no second burst after Caltrops and a moving Fireball trail.
+- Wizard and Thief retain full-power dotted aim previews. Dots disappear when charging. Check one launch burst per roll, no second burst after Bomb and a moving Fireball trail.
 - Switch rapidly and verify one reticle, the correct spell, fading on use and reset next round. Check for lingering wand, meter or marker after a clear.
 
 ## Phase 5
@@ -60,7 +60,7 @@ Expect zero failures. The check count grows as resources are added. This loads g
 ### Project layout
 
 - Manager scripts live in custom_components/managers. The reusable EnemyManager scene stays in scenes/managers.
-- Character definitions reference spells under custom_resources/spells and abilities under custom_resources/abilities. Caltrops uses the caltrops folder. Throw is bound to the ability action.
+- Character definitions reference spells under custom_resources/spells and abilities under custom_resources/abilities. Bomb uses the caltrops folder. Throw is bound to the ability action.
 - Keep script UID sidecars with their scripts. Verify moved dependencies after a clean import and check the sandbox for missing resources.
 
 ## Phase 6
@@ -82,3 +82,9 @@ Windows, Godot 4.8 stable, D3D12 Forward+, RTX 3060 Laptop GPU. Baseline commit 
 In that run, median frame intervals were 700 us for a stationary Fireball emitter and 833 us with repeated bursts. The trail was freed. Moving 4, 32 and 128 enemies took 333, 402 and 913 us per frame respectively. The benchmark uses separated, off-camera actors to isolate physics rather than crowded collisions. All-settled scans took 0.90, 6.00 and 23.88 us. No particle or enemy tuning was changed.
 
 After teardown at iterations 5 and 30, both samples had 2 nodes, 0 orphans and 1605 objects. Static memory rose 288 bytes. This short test cannot rule out long-session leaks. Load, instantiate and free took a median 45.1 ms versus 2.68 ms when retaining the PackedScene. Consider retention if a future restart flow needs it. The benchmark alone retains a scene for comparison.
+
+## Pixel feedback
+
+    godot --headless --fixed-fps 60 --script res://tests/pixel_feedback.gd
+
+Expect 12 checks and zero failures. Run the sandbox with headphones to check the grab slap and looping Fireball against the 75 ms hit stop. A missed throw is silent. Watch the cracks fade over three seconds. Append `-- --fsm-debug` to the game command to show the per-actor state labels.

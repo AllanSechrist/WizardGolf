@@ -1,15 +1,17 @@
 [gd_scene format=3 uid="uid://b2vt6xhyn30i3"]
 
-[ext_resource type="Texture2D" uid="uid://78p0a4fqr48q" path="res://assets/Tiles/tile_0084.png" id="1_8afob"]
+[ext_resource type="Texture2D" path="res://assets/pixel/thief.png" id="1_8afob"]
 [ext_resource type="Script" uid="uid://bf7xvoe0cac7" path="res://scenes/player/player_character.gd" id="1_dovo2"]
 [ext_resource type="PackedScene" uid="uid://b31euccfq3raq" path="res://scenes/player/trajectory_preview.tscn" id="2_0owmy"]
 [ext_resource type="Resource" uid="uid://bqahi4l3tjik5" path="res://custom_resources/characters/thief/thief.tres" id="2_ocp37"]
-[ext_resource type="Texture2D" uid="uid://chyg6ft0lpnfw" path="res://assets/Tiles/tile_0129.png" id="3_gmlin"]
+[ext_resource type="Texture2D" path="res://assets/pixel/dagger.png" id="3_gmlin"]
 [ext_resource type="Script" uid="uid://dg73070mik3br" path="res://custom_components/state/finite_state_machine.gd" id="3_ocp37"]
-[ext_resource type="Texture2D" uid="uid://o6nx0ncf4d7u" path="res://assets/Tiles/tile_0060.png" id="7_f85ux"]
+[ext_resource type="Texture2D" path="res://assets/meadow/focus.png" id="7_f85ux"]
 [ext_resource type="Script" uid="uid://qrtyrpuqkapt" path="res://scenes/player/spell_debug_draw.gd" id="9_wvac4"]
 
 [ext_resource type="Script" uid="uid://d1shlsqxkne5o" path="res://scenes/player/player_presentation.gd" id="10_view"]
+
+[ext_resource type="Texture2D" path="res://assets/meadow/shade.png" id="shade"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qek5x"]
 bg_color = Color(0.060530342, 0.060530365, 0.060530297, 1)
@@ -38,6 +40,10 @@ script = ExtResource("3_ocp37")
 [node name="TrajectoryPreview" parent="." unique_id=1685084769 node_paths=PackedStringArray("player") instance=ExtResource("2_0owmy")]
 player = NodePath("..")
 preview_length_ratio = 0.1
+
+[node name="Shadow" type="Sprite2D" parent="."]
+position = Vector2(0, 6)
+texture = ExtResource("shade")
 
 [node name="Character" type="Sprite2D" parent="." unique_id=254580943]
 texture = ExtResource("1_8afob")

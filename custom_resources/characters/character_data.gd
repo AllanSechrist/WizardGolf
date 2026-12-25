@@ -2,6 +2,7 @@ extends Resource
 class_name CharacterData
 
 @export var icon: Texture2D
+@export var action_icon: Texture2D
 @export var weapon: Texture2D
 @export var spell: Spell # only once per turn.
 @export var ability: Ability # abilities can be used multiple times under correct conditions.

@@ -45,6 +45,7 @@ func _on_selection_changed(character: PlayerCharacter) -> void:
 	
 # -------------------------------------------
 func _update_hud_for(character: PlayerCharacter) -> void:
+	hud.update_action(character)
 	hud.update_spell(character.spell, character.can_cast)
 
 func _on_character_cast_availability_changed(available: bool, character: PlayerCharacter) -> void:
@@ -84,6 +85,7 @@ func _on_shot_finished(_character: PlayerCharacter) -> void:
 func _finish_level() -> void:
 	outcome = Outcome.CLEARED
 	party_manager.finish_level()
+	hud.update_action(null)
 	hud.update_spell(null, false)
 	print("level cleared!")
 	level_cleared.emit(score, turn)

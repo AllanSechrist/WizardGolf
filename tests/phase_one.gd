@@ -62,7 +62,7 @@ func run() -> void:
 	check(not thief.can_cast and thief.spell._traps.size() == 1, "one trap")
 	var rolling = thief.fsm.current_state
 	rolling.unhandled_event(event)
-	check(thief.fsm.current_state == rolling, "spent caltrops preserves rolling")
+	check(thief.fsm.current_state == rolling, "spent bomb preserves rolling")
 	thief.velocity = Vector2.ZERO
 	for frame in 4:
 		await physics_frame
@@ -125,5 +125,9 @@ func run() -> void:
 	check(level.enemy_manager.alive_enemies.size() == 3, "invalid spawn skipped")
 	await process_frame
 	check(not is_instance_valid(invalid), "invalid actor removed")
+	# The dummy audio driver runs in real time even with fixed-fps simulation.
+	level.free()
+	OS.delay_msec(100)
+	await process_frame
 	print("CHECKS ", checks, " FAILURES ", failures)
 	quit(1 if failures else 0)

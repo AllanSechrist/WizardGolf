@@ -27,5 +27,6 @@ func physics_update(delta: float) -> void:
 		movement_finished.emit()
 
 func on_enemy_contact(enemy: Enemy) -> bool:
+	Effects.fire_impact(enemy.global_position)
 	enemy.die(&"fireball")
 	return true

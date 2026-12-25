@@ -5,6 +5,11 @@ var _time_tween: Tween
 var _slow_id := 0
 var is_time_slow := false
 
+@onready var _cracks_texture: Texture2D = load("res://assets/pixel/cracks.png")
+@onready var _burst_texture: Texture2D = load("res://assets/pixel/explosion.png")
+@onready var _impact_texture: Texture2D = load("res://assets/pixel/impact.png")
+@onready var _grab_sound: AudioStream = load("res://assets/audio/grab.wav")
+
 # ------------ SHAKE
 func shake(strength: float = 4.0, duration: float = 0.2) -> void:
 	if camera:
@@ -45,3 +50,48 @@ func spawn(scene: PackedScene, pos: Vector2, parent: Node = null) -> Node2D:
 		get_tree().current_scene.add_child(fx)
 		fx.global_position = pos
 	return fx
+
+func landing_cracks(pos: Vector2) -> void:
+	var cracks := _sprite(_cracks_texture, pos)
+	cracks.z_index = -3
+	var fade := cracks.create_tween()
+	fade.tween_interval(1.8)
+	fade.tween_property(cracks, "modulate:a", 0.0, 1.2)
+	fade.tween_callback(cracks.queue_free)
+
+func bomb_burst(pos: Vector2) -> void:
+	_burst(_burst_texture, pos, 8, 16)
+
+func grab_impact(pos: Vector2) -> void:
+	var hit := _burst(_impact_texture, pos, 4, 24)
+	var slap := AudioStreamPlayer.new()
+	slap.stream = _grab_sound
+	slap.volume_db = -1.0
+	hit.get_parent().add_child(slap)
+	slap.finished.connect(slap.queue_free)
+	slap.play()
+	shake()
+	slow_time(0.0, 0.075, 0.0)
+
+func fire_impact(pos: Vector2) -> void:
+	_burst(_burst_texture, pos, 8, 24)
+	slow_time(0.0, 0.075, 0.0)
+
+func _sprite(texture: Texture2D, pos: Vector2) -> Sprite2D:
+	var sprite := Sprite2D.new()
+	sprite.texture = texture
+	get_tree().current_scene.add_child(sprite)
+	sprite.global_position = pos.round()
+	return sprite
+
+func _burst(texture: Texture2D, pos: Vector2, frames: int, fps: float) -> Sprite2D:
+	var sprite := _sprite(texture, pos)
+	sprite.z_index = 3
+	sprite.hframes = frames
+	var animation := sprite.create_tween()
+	for index in range(1, frames):
+		animation.tween_interval(1.0 / fps)
+		animation.tween_callback(sprite.set_frame.bind(index))
+	animation.tween_interval(1.0 / fps)
+	animation.tween_callback(sprite.queue_free)
+	return sprite

@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://c2o3k1ladp2rq"]
 
 [ext_resource type="Script" uid="uid://5tdhb3jdeayk" path="res://scenes/spells/caltrop.gd" id="1_w5t33"]
-[ext_resource type="Texture2D" uid="uid://b1wsghjlttbcx" path="res://assets/Tiles/tile_0041.png" id="2_le58g"]
+[ext_resource type="Texture2D" path="res://assets/pixel/bomb.png" id="2_le58g"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_s1mcc"]
 
-[node name="Caltrop" type="Area2D" unique_id=1766965765]
+[node name="Bomb" type="Area2D" unique_id=1766965765]
 z_index = -1
 collision_mask = 4
 script = ExtResource("1_w5t33")

@@ -31,6 +31,7 @@ func enter() -> void:
 
 func _on_landed() -> void:
 	_resolve_landing()
+	Effects.landing_cracks(player.global_position)
 	player.collision_layer = _saved_layer
 	Effects.shake(shake_strength, shake_duration)
 	movement_finished.emit()
