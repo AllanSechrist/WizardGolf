@@ -60,7 +60,7 @@ Expect zero failures. The check count grows as resources are added. This loads g
 ### Project layout
 
 - Manager scripts live in custom_components/managers. The reusable EnemyManager scene stays in scenes/managers.
-- Character definitions reference spells under custom_resources/spells and abilities under custom_resources/abilities. Bomb uses the caltrops folder. Throw is bound to the ability action.
+- Character definitions reference spells under custom_resources/spells and abilities under custom_resources/abilities. Bomb uses the bomb folder. Throw is bound to the ability action.
 - Keep script UID sidecars with their scripts. Verify moved dependencies after a clean import and check the sandbox for missing resources.
 
 ## Phase 6

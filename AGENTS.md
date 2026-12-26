@@ -6,7 +6,7 @@ Wizard Pool (Godot project name: Explosion-type; Git repository: WizardGolf) is 
 - The sandbox entry point is res://scenes/levels/sandbox/sandbox.tscn. No main scene is currently configured; use the sandbox for manual testing.
 - GameManager coordinates score, turn, outcome and presentation; PartyManager owns character selection/acted actors and the turn lifecycle; EnemyManager owns enemy registration, defeats and settlement. Preserve one score/defeat, input locks and natural shot cleanup before advancing.
 - PlayerCharacter uses the finite state machine and resource-driven movement, spells and abilities. Treat authored CharacterData as a template; runtime mutable spell/ability/move resources are per actor. Preserve the resource/presentation boundaries and existing state signals. Keep GDScript style and UID sidecars.
-- Current sandbox roster: Warrior (leap), Wizard (Fireball), Thief (Caltrops and timed Throw). Preserve game feel, existing inputs, physics constants, cooldowns and balance unless Allan approves a design change. Do not restore retired spin or curve mechanics without approval.
+- Current sandbox roster: Warrior (leap), Wizard (Fireball), Thief (Bomb and timed Throw). Preserve game feel, existing inputs, physics constants, cooldowns and balance unless Allan approves a design change. Do not restore retired spin or curve mechanics without approval.
 - HUD/player presentation and trajectory preview should reflect gameplay state, not own it. Only cache static geometry when the level guarantees fixed obstacles.
 
 ## Working with agents
