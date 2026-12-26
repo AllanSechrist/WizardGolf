@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="WizardData" format=3 uid="uid://cpk5lapi2kh82"]
 
 [ext_resource type="Script" uid="uid://4ynbyx3fgcts" path="res://custom_resources/characters/wizard/wizard_data.gd" id="1_qoto1"]
-[ext_resource type="Texture2D" uid="uid://cw23srkslfawn" path="res://assets/pixel/wizard.png" id="1_u6710"]
+[ext_resource type="Texture2D" uid="uid://xjcx1tbb3mle" path="res://assets/pixel/party/wizard.png" id="1_u6710"]
 [ext_resource type="PackedScene" path="res://scenes/FX/fireball/pixel_fire.tscn" id="3_f1x4c"]
 [ext_resource type="Script" uid="uid://dmwv56ytwbuvg" path="res://custom_resources/spells/fireball/fireball.gd" id="3_qf1w4"]
 [ext_resource type="Texture2D" uid="uid://bt4xn323u0o2r" path="res://assets/pixel/staff.png" id="4_f1x4c"]

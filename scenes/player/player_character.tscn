@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b2vt6xhyn30i3"]
 
-[ext_resource type="Texture2D" path="res://assets/pixel/thief.png" id="1_8afob"]
+[ext_resource type="Texture2D" path="res://assets/pixel/party/thief.png" id="1_8afob"]
 [ext_resource type="Script" uid="uid://bf7xvoe0cac7" path="res://scenes/player/player_character.gd" id="1_dovo2"]
 [ext_resource type="PackedScene" uid="uid://b31euccfq3raq" path="res://scenes/player/trajectory_preview.tscn" id="2_0owmy"]
 [ext_resource type="Resource" uid="uid://bqahi4l3tjik5" path="res://custom_resources/characters/thief/thief.tres" id="2_ocp37"]
@@ -46,6 +46,7 @@ position = Vector2(0, 6)
 texture = ExtResource("shade")
 
 [node name="Character" type="Sprite2D" parent="." unique_id=254580943]
+scale = Vector2(0.25, 0.25)
 texture = ExtResource("1_8afob")
 
 [node name="Pivot" type="Marker2D" parent="." unique_id=917311056]
